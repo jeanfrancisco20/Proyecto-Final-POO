@@ -36,7 +36,6 @@ public class RegServicio extends JDialog {
 	private JTextField txtNumeroTelefono;
 	private JTextField txtMinutosIncluidos;
 	private JTextField txtCantCanales;
-	private JSpinner txtFechaContratacion;
 
 	private JCheckBox chckbxInternet;
 	private JCheckBox chckbxTelefono;
@@ -80,15 +79,6 @@ public class RegServicio extends JDialog {
 		txtId.setBounds(15, 35, 197, 34);
 		panel.add(txtId);
 		txtId.setColumns(10);
-
-		JLabel lblNewLabel_1 = new JLabel("Fecha de Contratacion:");
-		lblNewLabel_1.setBounds(224, 13, 187, 20);
-		panel.add(lblNewLabel_1);
-
-		txtFechaContratacion = new JSpinner();
-		txtFechaContratacion.setModel(new SpinnerDateModel(new java.util.Date(), null, null, Calendar.DAY_OF_YEAR));
-		txtFechaContratacion.setBounds(224, 35, 212, 34);
-		panel.add(txtFechaContratacion);
 
 		JLabel lblNewLabel_2 = new JLabel("Seleccione el Servicio:");
 		lblNewLabel_2.setFont(new Font("Yu Gothic UI Semibold", Font.BOLD, 18));
@@ -322,8 +312,6 @@ public class RegServicio extends JDialog {
 
 		try {
 			String id = txtId.getText().trim();
-			java.util.Date fechaUtil = (java.util.Date) txtFechaContratacion.getValue();
-			Date fechaSql = new Date(fechaUtil.getTime());
 			boolean estado = true;
 
 			if (chckbxInternet.isSelected()) {
@@ -340,7 +328,7 @@ public class RegServicio extends JDialog {
 				String tipoConexion = limpiarEtiquetaCombo(cbxTipoConexion.getSelectedItem().toString());
 				float limiteDatos = Float.parseFloat(txtLimiteDatos.getText().trim());
 
-				Internet nuevo = new Internet(id, estado, fechaSql, bajada, subida, tipoConexion, limiteDatos);
+				Internet nuevo = new Internet(id, estado, bajada, subida, tipoConexion, limiteDatos);
 				Sistema.getInstance().getMisServicios().add(nuevo);
 
 			} else if (chckbxTelefono.isSelected()) {
@@ -355,7 +343,7 @@ public class RegServicio extends JDialog {
 				String tipoLinea = limpiarEtiquetaCombo(cbxTipoLinea.getSelectedItem().toString());
 				int minutos = Integer.parseInt(txtMinutosIncluidos.getText().trim());
 
-				Telefono nuevo = new Telefono(id, estado, fechaSql, numero, tipoLinea, minutos);
+				Telefono nuevo = new Telefono(id, estado, numero, tipoLinea, minutos);
 				Sistema.getInstance().getMisServicios().add(nuevo);
 
 			} else if (chckbxCable.isSelected()) {
@@ -368,7 +356,7 @@ public class RegServicio extends JDialog {
 				int cantCanales = Integer.parseInt(txtCantCanales.getText().trim());
 				String paqueteCable = limpiarEtiquetaCombo(cbxTipoPaqueteCable.getSelectedItem().toString());
 
-				Cable nuevo = new Cable(id, estado, fechaSql, cantCanales, paqueteCable);
+				Cable nuevo = new Cable(id, estado, cantCanales, paqueteCable);
 				Sistema.getInstance().getMisServicios().add(nuevo);
 			}
 
@@ -382,7 +370,6 @@ public class RegServicio extends JDialog {
 
 	private void limpiarcampos() {
 		txtId.setText(generarIdServicioAutomatico());
-		txtFechaContratacion.setValue(new java.util.Date());
 
 		chckbxInternet.setSelected(false);
 		chckbxTelefono.setSelected(false);

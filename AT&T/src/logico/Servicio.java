@@ -9,17 +9,14 @@ public abstract class Servicio implements Serializable{
 	 * 
 	 */
 	private static final long serialVersionUID = 4659214418894767257L;
-	//private static final long serialVersionUID = 1L;
 
 	protected String idServicio;
 	protected boolean estado;
-	protected Date fechaContratacion;
 	
-	public Servicio(String idServicio, boolean estado, Date fechaContratacion) {
+	public Servicio(String idServicio, boolean estado) {
 		super();
 		this.idServicio = idServicio;
 		this.estado = estado;
-		this.fechaContratacion = fechaContratacion;
 	}
 
 	public String getIdServicio() {
@@ -36,14 +33,6 @@ public abstract class Servicio implements Serializable{
 
 	public void setEstado(boolean estado) {
 		this.estado = estado;
-	}
-
-	public Date getFechaContratacion() {
-		return fechaContratacion;
-	}
-
-	public void setFechaContratacion(Date fechaContratacion) {
-		this.fechaContratacion = fechaContratacion;
 	}
 	
 	public abstract float costoMensual();
