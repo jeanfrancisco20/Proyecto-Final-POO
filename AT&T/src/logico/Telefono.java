@@ -1,6 +1,5 @@
 package logico;
 
-import java.sql.Date;
 
 public class Telefono extends Servicio {
 
@@ -12,9 +11,9 @@ public class Telefono extends Servicio {
 	private String tipoLinea;
 	private int minutosIncluidos;
 	
-	public Telefono(String idServicio, boolean estado, Date fechaContratacion, String numeroTelefono, String tipoLinea,
+	public Telefono(String idServicio, boolean estado, String numeroTelefono, String tipoLinea,
 			int minutosIncluidos) {
-		super(idServicio, estado, fechaContratacion);
+		super(idServicio, estado);
 		this.numeroTelefono = numeroTelefono;
 		this.tipoLinea = tipoLinea;
 		this.minutosIncluidos = minutosIncluidos;
