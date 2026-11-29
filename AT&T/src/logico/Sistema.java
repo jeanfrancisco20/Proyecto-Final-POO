@@ -4,11 +4,8 @@ import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Date;
 
-public class Sistema implements Serializable{
-	
-	/**
-	 * 
-	 */
+public class Sistema implements Serializable {
+
 	private static final long serialVersionUID = 7144875664777846294L;
 	private ArrayList<Empleado> misEmpleados;
 	private ArrayList<Plan> misPlanes;
@@ -16,6 +13,7 @@ public class Sistema implements Serializable{
 	private ArrayList<Contrato> misContratos;
 	private ArrayList<Factura> misFacturas;
 	private ArrayList<Cliente> misClientes;
+	private Object usuarioLogueado;
 	private static Sistema sistema = null;
 
 	public Sistema() {
@@ -26,6 +24,7 @@ public class Sistema implements Serializable{
 		this.misContratos = new ArrayList<Contrato>();
 		this.misFacturas = new ArrayList<Factura>();
 		this.misClientes = new ArrayList<Cliente>();
+		this.usuarioLogueado = null;
 	}
 
 	public static Sistema getInstance() {
@@ -41,6 +40,14 @@ public class Sistema implements Serializable{
 
 	public static void setSistema(Sistema sistema) {
 		Sistema.sistema = sistema;
+	}
+
+	public Object getUsuarioLogueado() {
+		return usuarioLogueado;
+	}
+
+	public void setUsuarioLogueado(Object usuarioLogueado) {
+		this.usuarioLogueado = usuarioLogueado;
 	}
 
 	public ArrayList<Empleado> getMisEmpleados() {
@@ -210,28 +217,6 @@ public class Sistema implements Serializable{
 		}
 
 		boolean existe = false;
-	    boolean deuda= false;
-	    
-	    for (Contrato aux : misContratos) {
-	        if (aux.getIdContrato().equals(contrato.getIdContrato())) {
-	            existe = true;
-	            break;
-	        }
-	    }
-	    
-	    Cliente cliente= contrato.getCliente();
-	    cliente.facturasPorPagar();
-	    deuda = cliente.isDesactivado();
-	    contrato.getPlan().setEstado(true);
-	    if (!existe && !deuda) {
-	        misContratos.add(contrato);
-	    }
-	    
-	    if (contrato.getComercialAsignado() instanceof Comercial) {
-	    	Comercial comercial = (Comercial) contrato.getComercialAsignado();
-	    	comercial.setVentasRealizadas(comercial.getVentasRealizadas() + 1);
-	    }
-
 		for (Contrato aux : misContratos) {
 			if (aux != null && aux.getIdContrato() != null && contrato.getIdContrato() != null
 					&& aux.getIdContrato().equals(contrato.getIdContrato())) {
@@ -240,19 +225,21 @@ public class Sistema implements Serializable{
 			}
 		}
 
-		cliente = contrato.getCliente();
+		Cliente cliente = contrato.getCliente();
 		cliente.facturasPorPagar();
-		deuda = cliente.isDesactivado();
+		boolean deuda = cliente.isDesactivado();
 
 		if (!existe && !deuda) {
+			if (contrato.getPlan() != null) {
+				contrato.getPlan().setEstado(true);
+			}
 			misContratos.add(contrato);
-		}
 
-		if (contrato.getComercialAsignado() instanceof Comercial) {
-			Comercial comercial = (Comercial) contrato.getComercialAsignado();
-			comercial.setVentasRealizadas(comercial.getVentasRealizadas() + 1);
+			if (contrato.getComercialAsignado() instanceof Comercial) {
+				Comercial comercial = (Comercial) contrato.getComercialAsignado();
+				comercial.setVentasRealizadas(comercial.getVentasRealizadas() + 1);
+			}
 		}
-
 	}
 
 	private float calcularMontoCliente(Cliente cliente) {
@@ -317,6 +304,8 @@ public class Sistema implements Serializable{
 	}
 
 	public boolean confirmarLogin(String usuario, String contrasena) {
+		usuarioLogueado = null;
+
 		if (usuario == null || contrasena == null) {
 			return false;
 		}
@@ -324,6 +313,7 @@ public class Sistema implements Serializable{
 		if (misEmpleados != null) {
 			for (Empleado emp : misEmpleados) {
 				if (emp != null && usuario.equals(emp.getNombre()) && contrasena.equals(emp.getContrasena())) {
+					usuarioLogueado = emp;
 					return true;
 				}
 			}
@@ -332,6 +322,7 @@ public class Sistema implements Serializable{
 		if (misClientes != null) {
 			for (Cliente cli : misClientes) {
 				if (cli != null && usuario.equals(cli.getNombre()) && contrasena.equals(cli.getContrasena())) {
+					usuarioLogueado = cli;
 					return true;
 				}
 			}
@@ -339,16 +330,18 @@ public class Sistema implements Serializable{
 
 		return false;
 	}
-	
+
 	public void desactivarDespuesDeFactura(String idContrato) {
 		Contrato auxContrato = buscarContratoPorId(idContrato);
 		if (auxContrato == null || auxContrato.getCliente() == null) {
 			return;
 		}
 
-		auxContrato.getPlan().setEstado(false);
+		if (auxContrato.getPlan() != null) {
+			auxContrato.getPlan().setEstado(false);
+		}
 	}
-	
+
 	public Factura buscarFacturaDeContrato(Contrato target) {
 		if (target == null || misFacturas == null) {
 			return null;
@@ -367,9 +360,8 @@ public class Sistema implements Serializable{
 					continue;
 				}
 				boolean mismaRef = (c == target) || c.equals(target);
-				boolean mismoId = c.getIdContrato() != null
-					&& target.getIdContrato() != null
-					&& c.getIdContrato().equals(target.getIdContrato());
+				boolean mismoId = c.getIdContrato() != null && target.getIdContrato() != null
+						&& c.getIdContrato().equals(target.getIdContrato());
 
 				if (mismaRef || mismoId) {
 					contratoPerteneceAlCliente = true;

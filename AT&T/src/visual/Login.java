@@ -2,6 +2,7 @@ package visual;
 
 import java.awt.BorderLayout;
 import java.awt.EventQueue;
+import java.awt.Frame;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.io.FileInputStream;
@@ -13,7 +14,7 @@ import java.io.ObjectOutputStream;
 import java.util.Date;
 
 import javax.swing.JButton;
-import javax.swing.JFrame;
+import javax.swing.JDialog;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
@@ -26,7 +27,7 @@ import logico.Administrativo;
 import logico.Empleado;
 import logico.Sistema;
 
-public class Login extends JFrame {
+public class Login extends JDialog {
 
 	private static final long serialVersionUID = 1L;
 	private JPanel contentPane;
@@ -38,10 +39,10 @@ public class Login extends JFrame {
 		EventQueue.invokeLater(new Runnable() {
 			public void run() {
 				cargarDatosIniciales();
-
 				try {
-					Login frame = new Login();
-					frame.setVisible(true);
+					Login dialog = new Login(null, true);
+					dialog.setDefaultCloseOperation(JDialog.DISPOSE_ON_CLOSE);
+					dialog.setVisible(true);
 				} catch (Exception e) {
 					e.printStackTrace();
 				}
@@ -49,49 +50,64 @@ public class Login extends JFrame {
 		});
 	}
 
-	private static void cargarDatosIniciales() {
+	public static void cargarDatosIniciales() {
+		boolean archivoCargado = false;
+
 		try (FileInputStream data = new FileInputStream("data.dat");
 				ObjectInputStream dataRead = new ObjectInputStream(data)) {
 
 			Sistema temp = (Sistema) dataRead.readObject();
 			if (temp != null) {
 				Sistema.setSistema(temp);
+				archivoCargado = true;
 			}
 		} catch (FileNotFoundException e) {
-			try (FileOutputStream data2 = new FileOutputStream("data.dat");
-					ObjectOutputStream dataWrite = new ObjectOutputStream(data2)) {
-
-				Date fecha = new Date();
-				Empleado aux = new Administrativo("1", "Admin", "Admin", "Administrador", 0, 0f, fecha, 0f);
-				Sistema.getInstance().registrarEmpleado(aux);
-				dataWrite.writeObject(Sistema.getInstance());
-			} catch (IOException e1) {
-				e1.printStackTrace();
-			}
+			System.out.println("No se encontro data.dat, se creara uno nuevo.");
 		} catch (IOException | ClassNotFoundException e) {
 			e.printStackTrace();
 		}
-		asegurarAdminPorDefecto();
+
+		boolean agregoAdmin = asegurarAdminPorDefecto();
+		Sistema.getInstance().setUsuarioLogueado(null);
+
+		if (!archivoCargado || agregoAdmin) {
+			guardarDatosIniciales();
+		}
 	}
 
-	private static void asegurarAdminPorDefecto() {
-		boolean existeAdmin = false;
+	private static boolean asegurarAdminPorDefecto() {
+		if (Sistema.getInstance().getMisEmpleados() == null) {
+			return false;
+		}
+
 		for (Empleado emp : Sistema.getInstance().getMisEmpleados()) {
-			if (emp != null && "Admin".equals(emp.getNombre())) {
-				existeAdmin = true;
-				break;
+			if (emp instanceof Administrativo && "Admin".equals(emp.getNombre())) {
+				return false;
 			}
 		}
-		if (!existeAdmin) {
-			Empleado aux = new Administrativo("1", "Admin", "Admin", "Administrador", 0, 0f, new Date(), 0f);
-			Sistema.getInstance().registrarEmpleado(aux);
+
+		Empleado aux = new Administrativo("1", "Admin", "Admin", "Administrador", 0, 0f, new Date(), 0f);
+		Sistema.getInstance().registrarEmpleado(aux);
+		return true;
+	}
+
+	private static void guardarDatosIniciales() {
+		try (FileOutputStream data2 = new FileOutputStream("data.dat");
+				ObjectOutputStream dataWrite = new ObjectOutputStream(data2)) {
+
+			dataWrite.writeObject(Sistema.getInstance());
+			dataWrite.flush();
+		} catch (IOException e1) {
+			e1.printStackTrace();
 		}
 	}
-	
-	public Login() {
-		setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-		setBounds(100, 100, 248, 242);
-		setLocationRelativeTo(null);
+
+	public Login(Frame owner, boolean modal) {
+		super(owner, "Iniciar Sesión", modal);
+		setDefaultCloseOperation(JDialog.DISPOSE_ON_CLOSE);
+		setBounds(100, 100, 450, 450);
+		setLocationRelativeTo(owner);
+
 		contentPane = new JPanel();
 		contentPane.setBorder(new EmptyBorder(5, 5, 5, 5));
 		setContentPane(contentPane);
@@ -103,20 +119,20 @@ public class Login extends JFrame {
 		panel.setLayout(null);
 
 		JLabel lblNewLabel = new JLabel("Usuario:");
-		lblNewLabel.setBounds(12, 13, 56, 16);
+		lblNewLabel.setBounds(101, 91, 56, 16);
 		panel.add(lblNewLabel);
 
 		JLabel lblNewLabel_1 = new JLabel("Contraseña:");
-		lblNewLabel_1.setBounds(12, 70, 104, 16);
+		lblNewLabel_1.setBounds(101, 154, 104, 16);
 		panel.add(lblNewLabel_1);
 
 		usuarioTxt = new JTextField();
-		usuarioTxt.setBounds(12, 35, 193, 22);
+		usuarioTxt.setBounds(101, 119, 193, 22);
 		panel.add(usuarioTxt);
 		usuarioTxt.setColumns(10);
 
 		contrasenaPsf = new JPasswordField();
-		contrasenaPsf.setBounds(12, 99, 193, 22);
+		contrasenaPsf.setBounds(101, 183, 193, 22);
 		panel.add(contrasenaPsf);
 
 		loginBtn = new JButton("Login");
@@ -126,9 +142,7 @@ public class Login extends JFrame {
 				String contrasena = new String(contrasenaPsf.getPassword());
 
 				if (Sistema.getInstance().confirmarLogin(usuario, contrasena)) {
-					Principal frame = new Principal();
 					dispose();
-					frame.setVisible(true);
 				} else {
 					JOptionPane.showMessageDialog(
 						Login.this,
@@ -139,7 +153,7 @@ public class Login extends JFrame {
 				}
 			}
 		});
-		loginBtn.setBounds(60, 147, 97, 25);
+		loginBtn.setBounds(154, 229, 97, 25);
 		panel.add(loginBtn);
 	}
 }

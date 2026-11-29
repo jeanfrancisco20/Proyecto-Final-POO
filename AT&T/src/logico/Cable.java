@@ -1,6 +1,5 @@
 package logico;
 
-import java.sql.Date;
 
 public class Cable extends Servicio {
 
@@ -11,9 +10,8 @@ public class Cable extends Servicio {
 	private int cantidadCanales;
 	private String tipoPaqueteCable;
 	
-	public Cable(String idServicio, boolean estado, Date fechaContratacion, int cantidadCanales,
-			String tipoPaqueteCable) {
-		super(idServicio, estado, fechaContratacion);
+	public Cable(String idServicio, boolean estado, int cantidadCanales, String tipoPaqueteCable) {
+		super(idServicio, estado);
 		this.cantidadCanales = cantidadCanales;
 		this.tipoPaqueteCable = tipoPaqueteCable;
 	}
@@ -48,7 +46,6 @@ public class Cable extends Servicio {
 	        tarifaBase = 700;
 	    }
 	    
-	    // Costo variable por la cantidad de canales ($3.50 por cada canal)
 	    float costoCanales = cantidadCanales * 3.5f;
 	    
 	    return tarifaBase + costoCanales;

@@ -1,7 +1,5 @@
 package logico;
 
-import java.sql.Date;
-
 public class Internet extends Servicio {
 
 	/**
@@ -13,9 +11,9 @@ public class Internet extends Servicio {
 	private String tipoConexion;
 	private float limiteDatosGB;
 	
-	public Internet(String idServicio, boolean estado, Date fechaContratacion, int velocidadBajada, int velocidadSubida,
+	public Internet(String idServicio, boolean estado, int velocidadBajada, int velocidadSubida,
 			String tipoConexion, float limiteDatosGB) {
-		super(idServicio, estado, fechaContratacion);
+		super(idServicio, estado);
 		this.velocidadBajada = velocidadBajada;
 		this.velocidadSubida = velocidadSubida;
 		this.tipoConexion = tipoConexion;
@@ -77,10 +75,8 @@ public class Internet extends Servicio {
 	        tarifaBase = 500;
 	    }
 	    
-	    // Costo variable por velocidad ($8 por Mbps de bajada y $4 por Mbps de subida)
 	    float costoVelocidad = (velocidadBajada * 8.0f) + (velocidadSubida * 4.0f);
 	    
-	    // Ajuste si es ilimitado (<= 0) o un paquete masivo de datos (> 500 GB)
 	    float costoDatos = (limiteDatosGB <= 0 || limiteDatosGB > 500) ? 300.0f : 0.0f;
 	    
 	    return tarifaBase + costoVelocidad + costoDatos;	
