@@ -331,6 +331,17 @@ public class Principal extends JFrame {
 		mnMiCuenta.add(mntmNewMenuItem_1);
 
 		JMenuItem mntmNewMenuItem_6 = new JMenuItem("Historial");
+		mntmNewMenuItem_6.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent arg0) {
+				Object actual = Sistema.getInstance().getUsuarioLogueado();
+				if (actual instanceof Cliente) {
+					ContratosActivos ca = new ContratosActivos((Cliente) actual);
+					aplicarTemaOscuro(ca);
+					ca.setModal(true);
+					ca.setVisible(true);
+				}
+			}
+		});
 		mnMiCuenta.add(mntmNewMenuItem_6);
 
 		estilizarMenu(mnAdministracion, fuenteMenu, fuenteItem);

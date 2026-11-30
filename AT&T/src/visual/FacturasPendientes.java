@@ -99,7 +99,7 @@ public class FacturasPendientes extends JDialog {
 
 						int opcion = JOptionPane.showConfirmDialog(
 								FacturasPendientes.this,
-								"¿Deseas pagar la factura" + factura.getIdFactura() + " por un monto de " + factura.getMontoTotal() + "?",
+								"¿Deseas pagar la factura: " + factura.getIdFactura() + " por un monto de " + factura.getMontoTotal() + "?",
 								"Confirmar pago",
 								JOptionPane.YES_NO_OPTION
 						);
