@@ -111,7 +111,7 @@ public class Login extends JDialog {
 			}
 		}
 
-		Empleado aux = new Administrativo("1", "Admin", "Admin", "Administrador", 0, 0f, new Date(), 0f);
+		Empleado aux = new Administrativo("EMP-1", "Admin", "Admin", "Administrador", 0, 0f, new Date(), 0f);
 		Sistema.getInstance().registrarEmpleado(aux);
 		return true;
 	}

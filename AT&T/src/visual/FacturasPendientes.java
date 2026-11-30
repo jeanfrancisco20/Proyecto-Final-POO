@@ -57,7 +57,7 @@ public class FacturasPendientes extends JDialog {
 						: null);
 				
 		setTitle("Facturas pendientes");
-		setBounds(100, 100, 450, 300);
+		setBounds(100, 100, 800, 600);
 		setLocationRelativeTo(null);
 		getContentPane().setLayout(new BorderLayout());
 		contentPanel.setBorder(new EmptyBorder(5, 5, 5, 5));

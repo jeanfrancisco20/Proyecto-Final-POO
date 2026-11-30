@@ -17,8 +17,13 @@ import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
+import java.io.DataOutputStream;
+import java.io.File;
+import java.io.FileInputStream;
 import java.io.FileOutputStream;
+import java.io.IOException;
 import java.io.ObjectOutputStream;
+import java.net.Socket;
 import java.util.ArrayList;
 
 import javax.swing.BorderFactory;
@@ -56,17 +61,11 @@ public class Principal extends JFrame {
 
 	private static final long serialVersionUID = 1L;
 
-	// Paleta azul de la imagen:
-	// #2078CF -> RGB(32, 120, 207)
-	// #0E4EB2 -> RGB(14, 78, 178)
-	// #011F65 -> RGB(1, 31, 101)
-	// #020C47 -> RGB(2, 12, 71)
-	// #000521 -> RGB(0, 5, 33)
-	private static final Color NEGRO_BARRA = new Color(0, 5, 33);         // #000521
-	private static final Color NEGRO_FONDO = new Color(2, 12, 71);        // #020C47
-	private static final Color GRIS_PANEL = new Color(1, 31, 101);        // #011F65
-	private static final Color GRIS_RESALTADO = new Color(32, 120, 207);  // #2078CF
-	private static final Color AZUL_BOTON = new Color(14, 78, 178);       // #0E4EB2
+	private static final Color NEGRO_BARRA = new Color(0, 5, 33);         
+	private static final Color NEGRO_FONDO = new Color(2, 12, 71);        
+	private static final Color GRIS_PANEL = new Color(1, 31, 101);        
+	private static final Color GRIS_RESALTADO = new Color(32, 120, 207);  
+	private static final Color AZUL_BOTON = new Color(14, 78, 178);       
 
 	private static final Color BLANCO_TEXTO = new Color(248, 250, 252);
 	private static final Color BORDE = new Color(32, 120, 207);
@@ -171,6 +170,7 @@ public class Principal extends JFrame {
 					abrirLoginModal();
 				} else if (seleccion == 1) {
 					guardarSistema();
+					enviarRespaldoAlServidor();
 					dispose();
 					System.exit(0);
 				}
@@ -338,12 +338,12 @@ public class Principal extends JFrame {
 		mntmNewMenuItem_1.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent e) {
 				Object actual = Sistema.getInstance().getUsuarioLogueado();
-					if (actual instanceof Cliente) {
-						FacturasPendientes fp = new FacturasPendientes((Cliente) actual);
-						aplicarTemaOscuro(fp);
-						fp.setModal(true);
-						fp.setVisible(true);
-					}
+				if (actual instanceof Cliente) {
+					FacturasPendientes fp = new FacturasPendientes((Cliente) actual);
+					aplicarTemaOscuro(fp);
+					fp.setModal(true);
+					fp.setVisible(true);
+				}
 			}
 		});
 		mnMiCuenta.add(mntmNewMenuItem_1);
@@ -379,7 +379,7 @@ public class Principal extends JFrame {
 	}
 
 	protected void guardarSistema() {
-		java.io.File archivo = new java.io.File("data.dat");
+		File archivo = new File("data.dat");
 
 		try (FileOutputStream data2 = new FileOutputStream(archivo);
 				ObjectOutputStream dataWrite = new ObjectOutputStream(data2)) {
@@ -388,6 +388,30 @@ public class Principal extends JFrame {
 		} catch (Exception e1) {
 			System.out.println("ERROR al guardar:");
 			e1.printStackTrace();
+		}
+	}
+
+	private void enviarRespaldoAlServidor() {
+		File archivo = new File("data.dat");
+		if (!archivo.exists()) {
+			return;
+		}
+
+		try (Socket sfd = new Socket("localhost", 7000);
+				DataOutputStream salida = new DataOutputStream(sfd.getOutputStream());
+				FileInputStream entradaArchivo = new FileInputStream(archivo)) {
+
+			salida.writeUTF("data.dat");
+			salida.writeLong(archivo.length());
+
+			byte[] buffer = new byte[4096];
+			int leidos;
+			while ((leidos = entradaArchivo.read(buffer)) != -1) {
+				salida.write(buffer, 0, leidos);
+			}
+			salida.flush();
+		} catch (IOException ioe) {
+			System.out.println("No se pudo enviar el respaldo al servidor: " + ioe);
 		}
 	}
 
