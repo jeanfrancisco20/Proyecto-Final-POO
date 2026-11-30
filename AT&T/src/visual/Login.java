@@ -1,10 +1,17 @@
 package visual;
 
 import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Cursor;
 import java.awt.EventQueue;
+import java.awt.Font;
 import java.awt.Frame;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.awt.event.KeyAdapter;
+import java.awt.event.KeyEvent;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
@@ -13,6 +20,7 @@ import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.util.Date;
 
+import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JDialog;
 import javax.swing.JLabel;
@@ -20,20 +28,34 @@ import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JPasswordField;
 import javax.swing.JTextField;
+import javax.swing.SwingConstants;
 import javax.swing.border.EmptyBorder;
-import javax.swing.border.TitledBorder;
 
 import logico.Administrativo;
 import logico.Empleado;
 import logico.Sistema;
-import javax.swing.ImageIcon;
-
-
 
 public class Login extends JDialog {
 
 	private static final long serialVersionUID = 1L;
+
+	private static final Color NEGRO_BARRA = new Color(0, 5, 33);
+	private static final Color NEGRO_FONDO = new Color(2, 12, 71);
+	private static final Color GRIS_PANEL = new Color(1, 31, 101);
+	private static final Color GRIS_RESALTADO = new Color(32, 120, 207);
+	private static final Color AZUL_BOTON = new Color(14, 78, 178);
+	private static final Color BLANCO_TEXTO = new Color(248, 250, 252);
+	private static final Color TEXTO_SUAVE = new Color(180, 205, 235);
+
+	private static final Font FUENTE_TITULO_GRANDE = new Font("Segoe UI", Font.BOLD, 24);
+	private static final Font FUENTE_SUBTITULO = new Font("Segoe UI", Font.PLAIN, 13);
+	private static final Font FUENTE_LABEL = new Font("Segoe UI", Font.BOLD, 13);
+	private static final Font FUENTE_INPUT = new Font("Segoe UI", Font.PLAIN, 14);
+	private static final Font FUENTE_BOTON = new Font("Segoe UI", Font.BOLD, 14);
+
 	private JPanel contentPane;
+	private JPanel panelCard;
+	private JLabel lblInfoCentro;
 	private JTextField usuarioTxt;
 	private JPasswordField contrasenaPsf;
 	private JButton loginBtn;
@@ -106,67 +128,140 @@ public class Login extends JDialog {
 	}
 
 	public Login(Frame owner, boolean modal) {
-		super(owner, "Iniciar Sesión", modal);
+		super(owner, "Iniciar Sesión - AT&T", modal);
 		setDefaultCloseOperation(JDialog.DISPOSE_ON_CLOSE);
-		setBounds(100, 100, 1110, 718);
+		setSize(815, 690);
+		setResizable(false);
 		setLocationRelativeTo(owner);
 
 		contentPane = new JPanel();
-		contentPane.setBorder(new EmptyBorder(5, 5, 5, 5));
-		setContentPane(contentPane);
+		contentPane.setBackground(NEGRO_BARRA);
+		contentPane.setBorder(new EmptyBorder(20, 20, 20, 20));
 		contentPane.setLayout(new BorderLayout(0, 0));
+		setContentPane(contentPane);
 
-		JPanel panel = new JPanel();
-		panel.setBorder(new TitledBorder(null, "", TitledBorder.LEADING, TitledBorder.TOP, null, null));
-		contentPane.add(panel, BorderLayout.CENTER);
-		panel.setLayout(null);
+		JPanel panelFondo = new JPanel();
+		panelFondo.setBackground(NEGRO_BARRA);
+		panelFondo.setLayout(null);
+		contentPane.add(panelFondo, BorderLayout.CENTER);
 
-		JLabel lblNewLabel = new JLabel("Usuario:");
-		lblNewLabel.setBounds(419, 201, 83, 16);
-		panel.add(lblNewLabel);
+		panelCard = new JPanel();
+		panelCard.setBackground(GRIS_PANEL);
+		panelCard.setBounds(195, 75, 400, 480);
+		panelCard.setBorder(BorderFactory.createCompoundBorder(
+				BorderFactory.createLineBorder(GRIS_RESALTADO, 2),
+				new EmptyBorder(25, 35, 25, 35)));
+		panelCard.setLayout(null);
+		panelFondo.add(panelCard);
 
-		JLabel lblNewLabel_1 = new JLabel("Contraseña:");
-		lblNewLabel_1.setBounds(419, 265, 104, 16);
-		panel.add(lblNewLabel_1);
+		lblInfoCentro = new JLabel("AT&T", SwingConstants.CENTER);
+		lblInfoCentro.setFont(FUENTE_TITULO_GRANDE);
+		lblInfoCentro.setForeground(BLANCO_TEXTO);
+		lblInfoCentro.setBounds(50, 20, 300, 36);
+		panelCard.add(lblInfoCentro);
+
+		JLabel lblSubtitulo = new JLabel("Iniciar Sesión en el Sistema", SwingConstants.CENTER);
+		lblSubtitulo.setFont(FUENTE_SUBTITULO);
+		lblSubtitulo.setForeground(TEXTO_SUAVE);
+		lblSubtitulo.setBounds(50, 58, 300, 22);
+		panelCard.add(lblSubtitulo);
+
+		JPanel lineaDivisoria = new JPanel();
+		lineaDivisoria.setBackground(GRIS_RESALTADO);
+		lineaDivisoria.setBounds(65, 92, 270, 2);
+		panelCard.add(lineaDivisoria);
+
+		JLabel lblUsuario = new JLabel("Usuario");
+		lblUsuario.setFont(FUENTE_LABEL);
+		lblUsuario.setForeground(BLANCO_TEXTO);
+		lblUsuario.setBounds(50, 120, 300, 20);
+		panelCard.add(lblUsuario);
 
 		usuarioTxt = new JTextField();
-		usuarioTxt.setBounds(419, 227, 193, 22);
-		panel.add(usuarioTxt);
-		usuarioTxt.setColumns(10);
+		usuarioTxt.setFont(FUENTE_INPUT);
+		usuarioTxt.setBackground(NEGRO_FONDO);
+		usuarioTxt.setForeground(BLANCO_TEXTO);
+		usuarioTxt.setCaretColor(BLANCO_TEXTO);
+		usuarioTxt.setBounds(50, 146, 300, 38);
+		usuarioTxt.setBorder(BorderFactory.createCompoundBorder(
+				BorderFactory.createLineBorder(GRIS_RESALTADO, 1),
+				new EmptyBorder(5, 10, 5, 10)));
+		panelCard.add(usuarioTxt);
+
+		JLabel lblContrasena = new JLabel("Contraseña");
+		lblContrasena.setFont(FUENTE_LABEL);
+		lblContrasena.setForeground(BLANCO_TEXTO);
+		lblContrasena.setBounds(50, 204, 300, 20);
+		panelCard.add(lblContrasena);
 
 		contrasenaPsf = new JPasswordField();
-		contrasenaPsf.setBounds(419, 292, 193, 22);
-		panel.add(contrasenaPsf);
+		contrasenaPsf.setFont(FUENTE_INPUT);
+		contrasenaPsf.setBackground(NEGRO_FONDO);
+		contrasenaPsf.setForeground(BLANCO_TEXTO);
+		contrasenaPsf.setCaretColor(BLANCO_TEXTO);
+		contrasenaPsf.setBounds(50, 230, 300, 38);
+		contrasenaPsf.setBorder(BorderFactory.createCompoundBorder(
+				BorderFactory.createLineBorder(GRIS_RESALTADO, 1),
+				new EmptyBorder(5, 10, 5, 10)));
+		panelCard.add(contrasenaPsf);
 
-		loginBtn = new JButton("Login");
-		loginBtn.addActionListener(new ActionListener() {
-			public void actionPerformed(ActionEvent e) {
-				String usuario = usuarioTxt.getText().trim();
-				String contrasena = new String(contrasenaPsf.getPassword());
+		loginBtn = new JButton("INICIAR SESIÓN");
+		loginBtn.setFont(FUENTE_BOTON);
+		loginBtn.setBackground(AZUL_BOTON);
+		loginBtn.setForeground(BLANCO_TEXTO);
+		loginBtn.setFocusPainted(false);
+		loginBtn.setBorderPainted(false);
+		loginBtn.setOpaque(true);
+		loginBtn.setCursor(new Cursor(Cursor.HAND_CURSOR));
+		loginBtn.setBounds(50, 305, 300, 44);
+		loginBtn.addMouseListener(new MouseAdapter() {
+			@Override
+			public void mouseEntered(MouseEvent e) {
+				loginBtn.setBackground(GRIS_RESALTADO);
+			}
 
-				if (Sistema.getInstance().confirmarLogin(usuario, contrasena)) {
-					dispose();
-				} else {
-					JOptionPane.showMessageDialog(
-						Login.this,
-						"Usuario o contraseña incorrectos.",
-						"Error de acceso",
-						JOptionPane.ERROR_MESSAGE
-					);
-				}
+			@Override
+			public void mouseExited(MouseEvent e) {
+				loginBtn.setBackground(AZUL_BOTON);
 			}
 		});
-		loginBtn.setBounds(468, 330, 97, 25);
-		panel.add(loginBtn);
-		
-		JLabel lblNewLabel_3 = new JLabel("");
-		lblNewLabel_3.setIcon(new ImageIcon(Login.class.getResource("/img/Fondo1.png")));
-		lblNewLabel_3.setBounds(315, 131, 402, 302);
-		panel.add(lblNewLabel_3);
-		
-		JLabel lblNewLabel_2 = new JLabel("");
-		lblNewLabel_2.setIcon(new ImageIcon(Login.class.getResource("/img/Fondo2.png")));
-		lblNewLabel_2.setBounds(0, 0, 1078, 652);
-		panel.add(lblNewLabel_2);
+		loginBtn.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent e) {
+				intentarLogin();
+			}
+		});
+		panelCard.add(loginBtn);
+
+		KeyAdapter enterListener = new KeyAdapter() {
+			@Override
+			public void keyPressed(KeyEvent e) {
+				if (e.getKeyCode() == KeyEvent.VK_ENTER) {
+					intentarLogin();
+				}
+			}
+		};
+		usuarioTxt.addKeyListener(enterListener);
+		contrasenaPsf.addKeyListener(enterListener);
+
+		JLabel lblAyuda = new JLabel("Acceso restringido a usuarios autorizados", SwingConstants.CENTER);
+		lblAyuda.setFont(new Font("Segoe UI", Font.ITALIC, 12));
+		lblAyuda.setForeground(TEXTO_SUAVE);
+		lblAyuda.setBounds(50, 380, 300, 22);
+		panelCard.add(lblAyuda);
+	}
+
+	private void intentarLogin() {
+		String usuario = usuarioTxt.getText().trim();
+		String contrasena = new String(contrasenaPsf.getPassword());
+
+		if (Sistema.getInstance().confirmarLogin(usuario, contrasena)) {
+			dispose();
+		} else {
+			JOptionPane.showMessageDialog(
+					Login.this,
+					"Usuario o contraseña incorrectos.",
+					"Error de acceso",
+					JOptionPane.ERROR_MESSAGE);
+		}
 	}
 }
