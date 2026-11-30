@@ -22,12 +22,15 @@ import java.io.ObjectOutputStream;
 import java.util.ArrayList;
 
 import javax.swing.BorderFactory;
+import javax.swing.DefaultListCellRenderer;
 import javax.swing.ImageIcon;
 import javax.swing.JButton;
 import javax.swing.JCheckBox;
 import javax.swing.JComboBox;
+import javax.swing.JComponent;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
+import javax.swing.JList;
 import javax.swing.JMenu;
 import javax.swing.JMenuBar;
 import javax.swing.JMenuItem;
@@ -52,14 +55,21 @@ import logico.Sistema;
 public class Principal extends JFrame {
 
 	private static final long serialVersionUID = 1L;
-	private static final Color NEGRO_FONDO = new Color(30, 41, 59);
-	private static final Color NEGRO_BARRA = new Color(15, 23, 42);
-	private static final Color GRIS_PANEL = new Color(51, 65, 85);
-	private static final Color GRIS_RESALTADO = new Color(59, 130, 246);
-	private static final Color BLANCO_TEXTO = new Color(248, 250, 252);
 
-	private static final Color AZUL_BOTON = new Color(37, 99, 235);
-	private static final Color BORDE = new Color(100, 116, 139);
+	// Paleta azul de la imagen:
+	// #2078CF -> RGB(32, 120, 207)
+	// #0E4EB2 -> RGB(14, 78, 178)
+	// #011F65 -> RGB(1, 31, 101)
+	// #020C47 -> RGB(2, 12, 71)
+	// #000521 -> RGB(0, 5, 33)
+	private static final Color NEGRO_BARRA = new Color(0, 5, 33);         // #000521
+	private static final Color NEGRO_FONDO = new Color(2, 12, 71);        // #020C47
+	private static final Color GRIS_PANEL = new Color(1, 31, 101);        // #011F65
+	private static final Color GRIS_RESALTADO = new Color(32, 120, 207);  // #2078CF
+	private static final Color AZUL_BOTON = new Color(14, 78, 178);       // #0E4EB2
+
+	private static final Color BLANCO_TEXTO = new Color(248, 250, 252);
+	private static final Color BORDE = new Color(32, 120, 207);
 
 	private static final Font FUENTE = new Font("Segoe UI", Font.PLAIN, 14);
 	private static final Font FUENTE_TITULO = new Font("Segoe UI", Font.BOLD, 14);
@@ -70,6 +80,7 @@ public class Principal extends JFrame {
 	private JMenu mnTienda;
 	private JMenu mnReporte;
 	private JMenu mnMiCuenta;
+	private Dimension dim;
 	private boolean loginMostradoAlAbrir = false;
 
 	public static void main(String[] args) {
@@ -98,6 +109,11 @@ public class Principal extends JFrame {
 			UIManager.put("MenuItem.selectionBackground", GRIS_RESALTADO);
 			UIManager.put("MenuItem.selectionForeground", BLANCO_TEXTO);
 			UIManager.put("MenuItem.font", fuenteItem);
+
+			UIManager.put("ComboBox.background", NEGRO_FONDO);
+			UIManager.put("ComboBox.foreground", BLANCO_TEXTO);
+			UIManager.put("ComboBox.selectionBackground", GRIS_RESALTADO);
+			UIManager.put("ComboBox.selectionForeground", BLANCO_TEXTO);
 
 			UIManager.put("Panel.background", GRIS_PANEL);
 			UIManager.put("OptionPane.background", GRIS_PANEL);
@@ -165,6 +181,8 @@ public class Principal extends JFrame {
 		setTitle("AT&T");
 		setIconImage(new ImageIcon(getClass().getResource("/img/conexion.png")).getImage());
 		setBounds(100, 100, 1020, 683);
+		dim = getToolkit().getScreenSize();
+		setSize(dim.width, dim.height - 30);
 		setLocationRelativeTo(null);
 
 		JMenuBar menuBar = new JMenuBar() {
@@ -374,15 +392,18 @@ public class Principal extends JFrame {
 
 		JPopupMenu popup = menu.getPopupMenu();
 		popup.setBackground(NEGRO_BARRA);
-		popup.setBorder(BorderFactory.createLineBorder(new Color(70, 70, 70)));
+		popup.setBorder(BorderFactory.createLineBorder(GRIS_PANEL));
 
 		popup.addPopupMenuListener(new PopupMenuListener() {
 			@Override
 			public void popupMenuWillBecomeVisible(PopupMenuEvent e) {
 				menu.setBackground(GRIS_RESALTADO);
-				int anchoTitulo = menu.getWidth();
+				popup.setPreferredSize(null);
+				int anchoRequerido = popup.getPreferredSize().width + 16;
+				int anchoMinimo = menu.getWidth();
+				int anchoFinal = Math.max(anchoRequerido, anchoMinimo);
 				int altoActual = popup.getPreferredSize().height;
-				popup.setPreferredSize(new Dimension(anchoTitulo, altoActual));
+				popup.setPreferredSize(new Dimension(anchoFinal, altoActual));
 			}
 
 			@Override
@@ -465,9 +486,51 @@ public class Principal extends JFrame {
 					BorderFactory.createEmptyBorder(5, 8, 5, 8)));
 		} else if (comp instanceof JComboBox) {
 			JComboBox<?> combo = (JComboBox<?>) comp;
+			combo.setOpaque(true);
 			combo.setBackground(NEGRO_FONDO);
 			combo.setForeground(BLANCO_TEXTO);
 			combo.setBorder(BorderFactory.createLineBorder(BORDE));
+
+			for (Component hijoCombo : combo.getComponents()) {
+				if (!(hijoCombo instanceof JButton)) {
+					hijoCombo.setBackground(NEGRO_FONDO);
+					hijoCombo.setForeground(BLANCO_TEXTO);
+					if (hijoCombo instanceof JComponent) {
+						((JComponent) hijoCombo).setOpaque(true);
+					}
+				}
+			}
+
+			if (combo.getEditor() != null && combo.getEditor().getEditorComponent() != null) {
+				Component editorComp = combo.getEditor().getEditorComponent();
+				editorComp.setBackground(NEGRO_FONDO);
+				editorComp.setForeground(BLANCO_TEXTO);
+				if (editorComp instanceof JTextField) {
+					((JTextField) editorComp).setCaretColor(BLANCO_TEXTO);
+					((JTextField) editorComp).setOpaque(true);
+				}
+			}
+
+			combo.setRenderer(new DefaultListCellRenderer() {
+				private static final long serialVersionUID = 1L;
+
+				@Override
+				public Component getListCellRendererComponent(JList<?> list, Object value, int index, boolean isSelected,
+						boolean cellHasFocus) {
+					JLabel lbl = (JLabel) super.getListCellRendererComponent(list, value, index, isSelected,
+							cellHasFocus);
+					lbl.setOpaque(true);
+					lbl.setFont(FUENTE);
+					if (isSelected) {
+						lbl.setBackground(GRIS_RESALTADO);
+						lbl.setForeground(BLANCO_TEXTO);
+					} else {
+						lbl.setBackground(NEGRO_FONDO);
+						lbl.setForeground(BLANCO_TEXTO);
+					}
+					return lbl;
+				}
+			});
 		} else if (comp instanceof JTable) {
 			JTable tabla = (JTable) comp;
 			tabla.setBackground(NEGRO_FONDO);
