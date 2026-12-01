@@ -4,6 +4,7 @@ import java.awt.BorderLayout;
 import java.awt.FlowLayout;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.HashSet;
@@ -211,7 +212,7 @@ public class ListarFacturas extends JDialog {
 	}
 
 	private void limpiarTabla() {
-		String[] columna = { "Id", "Nombre", "Estado", "Monto" };
+		String[] columna = { "Id", "Nombre", "Fecha de emisión", "Estado", "Monto" };
 		modelo.setRowCount(0);
 		modelo.setColumnIdentifiers(columna);
 		pagarBtn.setEnabled(false);
@@ -283,10 +284,12 @@ public class ListarFacturas extends JDialog {
 			if (!pasaFiltroFecha(f) || !pasaFiltroEstado(f)) {
 				continue;
 			}
-
+			SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
+			String fecha = (f.getFechaEmision() != null) ? sdf.format(f.getFechaEmision()) : "";
+			
 			String nombreCliente = (f.getCliente() != null) ? f.getCliente().getNombre() : "Sin cliente";
 			String estado = f.isPagada() ? "Pagada" : "Pendiente";
-			Object[] fila = { f.getIdFactura(), nombreCliente, estado, f.getMontoTotal() };
+			Object[] fila = { f.getIdFactura(), nombreCliente, fecha, estado, f.getMontoTotal() };
 			modelo.addRow(fila);
 		}
 

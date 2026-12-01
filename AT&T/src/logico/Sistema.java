@@ -2,6 +2,7 @@ package logico;
 
 import java.io.Serializable;
 import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.Date;
 
 public class Sistema implements Serializable {
@@ -216,6 +217,10 @@ public class Sistema implements Serializable {
 			return;
 		}
 
+		if (misContratos == null) {
+			misContratos = new ArrayList<Contrato>();
+		}
+		
 		boolean existe = false;
 		for (Contrato aux : misContratos) {
 			if (aux != null && aux.getIdContrato() != null && contrato.getIdContrato() != null
@@ -230,11 +235,16 @@ public class Sistema implements Serializable {
 		boolean deuda = cliente.isDesactivado();
 
 		if (!existe && !deuda) {
+			contrato.setEstadoContrato(true);
 			if (contrato.getPlan() != null) {
 				contrato.getPlan().setEstado(true);
 			}
 			misContratos.add(contrato);
 
+			if (cliente.getContratos() != null && !cliente.getContratos().contains(contrato)) {
+				cliente.getContratos().add(contrato);
+			}
+			
 			if (contrato.getComercialAsignado() instanceof Comercial) {
 				Comercial comercial = (Comercial) contrato.getComercialAsignado();
 				comercial.setVentasRealizadas(comercial.getVentasRealizadas() + 1);
@@ -260,27 +270,112 @@ public class Sistema implements Serializable {
 
 	public ArrayList<Factura> generarFacturasTodosLosClientes() {
 		ArrayList<Factura> generadas = new ArrayList<>();
+		Date hoy = new Date();
 		int numeroId = misFacturas.size() + 1;
 
-		for (Cliente cliente : misClientes) {
-			float monto = calcularMontoCliente(cliente);
+		if(misContratos == null) {
+			return generadas;
+		}
+		
+		Calendar calHoy = Calendar.getInstance();
+		calHoy.setTime(hoy);
+		
+		for (Contrato contrato : misContratos) {
+			if (contrato == null || !contrato.getEstadoContrato()) {
+				continue;
+			}
 
-			if (monto > 0 && !clienteYaFacturado(cliente)) {
-				String idFactura = "FAC-" + numeroId;
-				numeroId++;
+			Cliente cliente = contrato.getCliente();
+			Date fechaInicio = contrato.getFechaInicio();
+			if (cliente == null || fechaInicio == null || fechaInicio.after(hoy)) {
+				continue;
+			}
 
-				Factura nuevaFactura = new Factura(idFactura, cliente, new Date(), null, monto, false);
+			float monto = (contrato.getCargoFijoMensual() > 0)
+					? contrato.getCargoFijoMensual()
+					: (contrato.getPlan() != null ? contrato.getPlan().getPrecioBase() : 0.0f);
 
-				misFacturas.add(nuevaFactura);
-				generadas.add(nuevaFactura);
+			if (monto <= 0) {
+				continue;
+			}
 
-				if (cliente.getFacturas() != null) {
-					cliente.getFacturas().add(nuevaFactura);
-					cliente.facturasPorPagar();
+			Calendar calInicio = Calendar.getInstance();
+			calInicio.setTime(fechaInicio);
+			int diaCorte = calInicio.get(Calendar.DAY_OF_MONTH);
+
+			Calendar ciclo = (Calendar) calInicio.clone();
+
+			while (!ciclo.after(calHoy)) {
+				Date fechaCiclo = ciclo.getTime();
+
+				if (!yaTieneFacturaEnMes(cliente, fechaCiclo)) {
+					String idFactura = "FAC-" + numeroId;
+					numeroId++;
+
+					Factura nuevaFactura = new Factura(idFactura, cliente, fechaCiclo, null, monto, false);
+
+					misFacturas.add(nuevaFactura);
+					generadas.add(nuevaFactura);
+
+					if (contrato.getFacturas() != null) {
+						contrato.getFacturas().add(nuevaFactura);
+					}
+					if (cliente.getFacturas() != null) {
+						cliente.getFacturas().add(nuevaFactura);
+					}
+				}
+
+				int siguienteMes = ciclo.get(Calendar.MONTH) + 1;
+				int siguienteAnio = ciclo.get(Calendar.YEAR);
+				if (siguienteMes > Calendar.DECEMBER) {
+					siguienteMes = Calendar.JANUARY;
+					siguienteAnio++;
+				}
+
+				Calendar siguienteCiclo = Calendar.getInstance();
+				siguienteCiclo.set(Calendar.YEAR, siguienteAnio);
+				siguienteCiclo.set(Calendar.MONTH, siguienteMes);
+				int maxDia = siguienteCiclo.getActualMaximum(Calendar.DAY_OF_MONTH);
+				siguienteCiclo.set(Calendar.DAY_OF_MONTH, Math.min(diaCorte, maxDia));
+				siguienteCiclo.set(Calendar.HOUR_OF_DAY, calInicio.get(Calendar.HOUR_OF_DAY));
+				siguienteCiclo.set(Calendar.MINUTE, calInicio.get(Calendar.MINUTE));
+				siguienteCiclo.set(Calendar.SECOND, calInicio.get(Calendar.SECOND));
+				siguienteCiclo.set(Calendar.MILLISECOND, calInicio.get(Calendar.MILLISECOND));
+
+				ciclo = siguienteCiclo;
+			}
+			cliente.facturasPorPagar();
+			}
+		return generadas;
+	}
+
+	private boolean yaTieneFacturaEnMes(Cliente cliente, Date fechaCiclo) {
+		if (cliente == null || cliente.getIdCliente() == null || fechaCiclo == null || misFacturas == null) {
+			return false;
+		}
+
+		Calendar calCiclo = Calendar.getInstance();
+		calCiclo.setTime(fechaCiclo);
+
+		Calendar calFactura = Calendar.getInstance();
+
+		for (Factura f : misFacturas) {
+			if (f == null || f.getCliente() == null || f.getCliente().getIdCliente() == null
+					|| f.getFechaEmision() == null) {
+				continue;
+			}
+
+			if (f.getCliente().getIdCliente().equalsIgnoreCase(cliente.getIdCliente())) {
+				calFactura.setTime(f.getFechaEmision());
+				boolean mismoMes = calFactura.get(Calendar.MONTH) == calCiclo.get(Calendar.MONTH);
+				boolean mismoAnio = calFactura.get(Calendar.YEAR) == calCiclo.get(Calendar.YEAR);
+				if (mismoMes && mismoAnio) {
+					return true;
 				}
 			}
 		}
-		return generadas;
+
+		return false;
 	}
 
 	private boolean clienteYaFacturado(Cliente cliente) {

@@ -61,11 +61,11 @@ public class Principal extends JFrame {
 
 	private static final long serialVersionUID = 1L;
 
-	private static final Color NEGRO_BARRA = new Color(0, 5, 33);         
-	private static final Color NEGRO_FONDO = new Color(2, 12, 71);        
-	private static final Color GRIS_PANEL = new Color(1, 31, 101);        
-	private static final Color GRIS_RESALTADO = new Color(32, 120, 207);  
-	private static final Color AZUL_BOTON = new Color(14, 78, 178);       
+	private static final Color NEGRO_BARRA = new Color(0, 5, 33);
+	private static final Color NEGRO_FONDO = new Color(2, 12, 71);
+	private static final Color GRIS_PANEL = new Color(1, 31, 101);
+	private static final Color GRIS_RESALTADO = new Color(32, 120, 207);
+	private static final Color AZUL_BOTON = new Color(14, 78, 178);
 
 	private static final Color BLANCO_TEXTO = new Color(248, 250, 252);
 	private static final Color BORDE = new Color(32, 120, 207);
@@ -81,6 +81,9 @@ public class Principal extends JFrame {
 	private JMenu mnMiCuenta;
 	private Dimension dim;
 	private boolean loginMostradoAlAbrir = false;
+	private JMenuItem mntmNewMenuItem_10;
+	private JMenuItem mntmNewMenuItem_6;
+	private JMenuItem mntmNewMenuItem_1;
 
 	public static void main(String[] args) {
 		try {
@@ -334,7 +337,7 @@ public class Principal extends JFrame {
 		mnMiCuenta = new JMenu("Mi Cuenta");
 		menuBar.add(mnMiCuenta);
 
-		JMenuItem mntmNewMenuItem_1 = new JMenuItem("Deudas");
+		mntmNewMenuItem_1 = new JMenuItem("Deudas");
 		mntmNewMenuItem_1.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent e) {
 				Object actual = Sistema.getInstance().getUsuarioLogueado();
@@ -348,7 +351,7 @@ public class Principal extends JFrame {
 		});
 		mnMiCuenta.add(mntmNewMenuItem_1);
 
-		JMenuItem mntmNewMenuItem_6 = new JMenuItem("Historial");
+		mntmNewMenuItem_6 = new JMenuItem("Contratos Activos");
 		mntmNewMenuItem_6.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent arg0) {
 				Object actual = Sistema.getInstance().getUsuarioLogueado();
@@ -361,6 +364,20 @@ public class Principal extends JFrame {
 			}
 		});
 		mnMiCuenta.add(mntmNewMenuItem_6);
+
+		mntmNewMenuItem_10 = new JMenuItem("Historial de Pagos");
+		mntmNewMenuItem_10.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent e) {
+				Object actual = Sistema.getInstance().getUsuarioLogueado();
+				if (actual instanceof Cliente) {
+					HistorialCliente hc = new HistorialCliente((Cliente) actual);
+					aplicarTemaOscuro(hc);
+					hc.setModal(true);
+					hc.setVisible(true);
+				}
+			}
+		});
+		mnMiCuenta.add(mntmNewMenuItem_10);
 
 		estilizarMenu(mnAdministracion, fuenteMenu, fuenteItem);
 		estilizarMenu(mnServicios, fuenteMenu, fuenteItem);

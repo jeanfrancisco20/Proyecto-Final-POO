@@ -1,8 +1,6 @@
 package visual;
 
 import java.awt.BorderLayout;
-
-import java.awt.Component;
 import java.awt.FlowLayout;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
@@ -10,12 +8,10 @@ import java.util.ArrayList;
 import java.util.Locale;
 
 import javax.swing.DefaultComboBoxModel;
-import javax.swing.DefaultListCellRenderer;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
 import javax.swing.JDialog;
 import javax.swing.JLabel;
-import javax.swing.JList;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JTextField;
@@ -35,13 +31,13 @@ public class RegPlan extends JDialog {
 	private JTextField nombreTxt;
 	private JTextField descripcionTxt;
 	private JTextField costoTxt;
-	private JComboBox<Servicio> dispoCbx;
+	private JComboBox<String> dispoCbx;
 	private JButton agregarBtn;
-	private JComboBox<Servicio> selCbx;
+	private JComboBox<String> selCbx;
 	private ArrayList<Servicio> misServiciosTemp = new ArrayList<>();
 	private float costoTotalAcumulado = 0.0f;
-	private DefaultComboBoxModel<Servicio> modelosDisponibles;
-	private DefaultComboBoxModel<Servicio> modelosElegidos;
+	private DefaultComboBoxModel<String> modelosDisponibles;
+	private DefaultComboBoxModel<String> modelosElegidos;
 
 	private Plan planAEditar = null;
 	private boolean esEdicion = false;
@@ -112,28 +108,12 @@ public class RegPlan extends JDialog {
 			modelosDisponibles = new DefaultComboBoxModel<>();
 			modelosElegidos = new DefaultComboBoxModel<>();
 
-			DefaultListCellRenderer servicioRenderer = new DefaultListCellRenderer() {
-				private static final long serialVersionUID = 1L;
-
-				@Override
-				public Component getListCellRendererComponent(JList<?> list, Object value, int index,
-						boolean isSelected, boolean cellHasFocus) {
-					super.getListCellRendererComponent(list, value, index, isSelected, cellHasFocus);
-					if (value instanceof Servicio) {
-						setText(formatearServicio((Servicio) value));
-					}
-					return this;
-				}
-			};
-
 			dispoCbx = new JComboBox<>(modelosDisponibles);
 			dispoCbx.setBounds(12, 215, 204, 32);
-			dispoCbx.setRenderer(servicioRenderer);
 			panel.add(dispoCbx);
 
 			selCbx = new JComboBox<>(modelosElegidos);
 			selCbx.setBounds(226, 216, 204, 32);
-			selCbx.setRenderer(servicioRenderer);
 			panel.add(selCbx);
 
 			agregarBtn = new JButton("Agregar->");
@@ -164,7 +144,7 @@ public class RegPlan extends JDialog {
 			costoTxt.setColumns(10);
 			costoTxt.setEditable(false);
 			costoTxt.setText("0.00");
-			
+
 			lblNewLabel = new JLabel("ID:");
 			lblNewLabel.setBounds(12, 13, 56, 16);
 			panel.add(lblNewLabel);
@@ -210,12 +190,29 @@ public class RegPlan extends JDialog {
 			return "";
 		}
 		String tipo = s.getClass().getSimpleName();
+		if ("Telefono".equalsIgnoreCase(tipo)) {
+			tipo = "Tel\u00E9fono";
+		}
 		return String.format(Locale.US, "%s - $%.2f", tipo, s.costoMensual());
+	}
+
+	private Servicio buscarServicioPorTexto(String texto) {
+		if (texto == null) {
+			return null;
+		}
+		for (Servicio s : Sistema.getInstance().getMisServicios()) {
+			if (s != null && texto.equals(formatearServicio(s))) {
+				return s;
+			}
+		}
+		return null;
 	}
 
 	private void cargarServiciosDisponiblesIniciales() {
 		for (Servicio s : Sistema.getInstance().getMisServicios()) {
-			modelosDisponibles.addElement(s);
+			if (s != null) {
+				modelosDisponibles.addElement(formatearServicio(s));
+			}
 		}
 	}
 
@@ -228,14 +225,16 @@ public class RegPlan extends JDialog {
 		costoTotalAcumulado = 0.0f;
 
 		for (Servicio s : planAEditar.getMisServicios()) {
-			modelosElegidos.addElement(s);
-			misServiciosTemp.add(s);
-			costoTotalAcumulado += s.costoMensual();
+			if (s != null) {
+				modelosElegidos.addElement(formatearServicio(s));
+				misServiciosTemp.add(s);
+				costoTotalAcumulado += s.costoMensual();
+			}
 		}
 
 		for (Servicio s : Sistema.getInstance().getMisServicios()) {
-			if (!planAEditar.getMisServicios().contains(s)) {
-				modelosDisponibles.addElement(s);
+			if (s != null && !planAEditar.getMisServicios().contains(s)) {
+				modelosDisponibles.addElement(formatearServicio(s));
 			}
 		}
 
@@ -255,11 +254,12 @@ public class RegPlan extends JDialog {
 	}
 
 	private void agregarServicioSeleccionado() {
-		Servicio servicioSel = (Servicio) dispoCbx.getSelectedItem();
+		String textoSel = (String) dispoCbx.getSelectedItem();
+		Servicio servicioSel = buscarServicioPorTexto(textoSel);
 
-		if (servicioSel != null) {
-			modelosDisponibles.removeElement(servicioSel);
-			modelosElegidos.addElement(servicioSel);
+		if (servicioSel != null && textoSel != null) {
+			modelosDisponibles.removeElement(textoSel);
+			modelosElegidos.addElement(textoSel);
 
 			if (!misServiciosTemp.contains(servicioSel)) {
 				misServiciosTemp.add(servicioSel);
@@ -273,11 +273,12 @@ public class RegPlan extends JDialog {
 	}
 
 	private void eliminarServicioSeleccionado() {
-		Servicio servicioSel = (Servicio) selCbx.getSelectedItem();
+		String textoSel = (String) selCbx.getSelectedItem();
+		Servicio servicioSel = buscarServicioPorTexto(textoSel);
 
-		if (servicioSel != null) {
-			modelosElegidos.removeElement(servicioSel);
-			modelosDisponibles.addElement(servicioSel);
+		if (servicioSel != null && textoSel != null) {
+			modelosElegidos.removeElement(textoSel);
+			modelosDisponibles.addElement(textoSel);
 
 			misServiciosTemp.remove(servicioSel);
 
@@ -316,7 +317,7 @@ public class RegPlan extends JDialog {
 
 			JOptionPane.showMessageDialog(this, "\u00A1Plan modificado con \u00E9xito!", "\u00C9xito",
 					JOptionPane.INFORMATION_MESSAGE);
-			
+
 		} else {
 			boolean estadoInicial = false;
 			Plan nuevoPlan = new Plan(id, nombre, descripcion, precioFinal, new ArrayList<>(misServiciosTemp),

@@ -85,7 +85,7 @@ public class ListarCliente extends JDialog {
 			});
 			filtrosPanel.add(chckbxDebe);
 
-			chckbxDesactivo = new JCheckBox("Desactivo");
+			chckbxDesactivo = new JCheckBox("Desactivado");
 			chckbxDesactivo.addActionListener(new ActionListener() {
 				public void actionPerformed(ActionEvent e) {
 					cargarClientes();

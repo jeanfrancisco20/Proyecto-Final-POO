@@ -4,9 +4,6 @@ import java.io.Serializable;
 
 public abstract class Servicio implements Serializable{
 	
-	/**
-	 * 
-	 */
 	private static final long serialVersionUID = 4659214418894767257L;
 
 	protected String idServicio;
