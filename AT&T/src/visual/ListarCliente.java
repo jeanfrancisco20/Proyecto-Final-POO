@@ -6,6 +6,7 @@ import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 
 import javax.swing.JButton;
+import javax.swing.JCheckBox;
 import javax.swing.JDialog;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
@@ -17,7 +18,6 @@ import javax.swing.event.ListSelectionListener;
 import javax.swing.table.DefaultTableModel;
 
 import logico.Cliente;
-import logico.Contrato;
 import logico.Factura;
 import logico.Sistema;
 
@@ -28,6 +28,8 @@ public class ListarCliente extends JDialog {
 	private DefaultTableModel modelo;
 	private JButton btnEliminar;
 	private JButton btnSalir;
+	private JCheckBox chckbxDebe;
+	private JCheckBox chckbxDesactivo;
 
 	public static void main(String[] args) {
 		try {
@@ -67,9 +69,33 @@ public class ListarCliente extends JDialog {
 			}
 		}
 		{
+			JPanel southPanel = new JPanel();
+			southPanel.setLayout(new BorderLayout(0, 0));
+			getContentPane().add(southPanel, BorderLayout.SOUTH);
+
+			JPanel filtrosPanel = new JPanel();
+			filtrosPanel.setLayout(new FlowLayout(FlowLayout.LEFT, 10, 4));
+			southPanel.add(filtrosPanel, BorderLayout.NORTH);
+
+			chckbxDebe = new JCheckBox("Debe");
+			chckbxDebe.addActionListener(new ActionListener() {
+				public void actionPerformed(ActionEvent e) {
+					cargarClientes();
+				}
+			});
+			filtrosPanel.add(chckbxDebe);
+
+			chckbxDesactivo = new JCheckBox("Desactivado");
+			chckbxDesactivo.addActionListener(new ActionListener() {
+				public void actionPerformed(ActionEvent e) {
+					cargarClientes();
+				}
+			});
+			filtrosPanel.add(chckbxDesactivo);
+
 			JPanel buttonPane = new JPanel();
 			buttonPane.setLayout(new FlowLayout(FlowLayout.RIGHT));
-			getContentPane().add(buttonPane, BorderLayout.SOUTH);
+			southPanel.add(buttonPane, BorderLayout.SOUTH);
 			{
 				btnEliminar = new JButton("Eliminar");
 				btnEliminar.addActionListener(new ActionListener() {
@@ -95,10 +121,45 @@ public class ListarCliente extends JDialog {
 		cargarClientes();
 	}
 
+	private boolean clienteDebe(Cliente cliente) {
+		if (cliente == null || cliente.getFacturas() == null) {
+			return false;
+		}
+		for (Factura factura : cliente.getFacturas()) {
+			if (factura != null && !factura.isPagada()) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	private boolean pasaFiltro(Cliente cliente) {
+		boolean filtrarDebe = chckbxDebe.isSelected();
+		boolean filtrarDesactivo = chckbxDesactivo.isSelected();
+
+		if (!filtrarDebe && !filtrarDesactivo) {
+			return true;
+		}
+
+		boolean debe = clienteDebe(cliente);
+		boolean desactivo = cliente.isDesactivado();
+
+		if (filtrarDebe && filtrarDesactivo) {
+			return debe && desactivo;
+		}
+		if (filtrarDebe) {
+			return debe;
+		}
+		return desactivo;
+	}
+
 	private void cargarClientes() {
 		String[] columna = { "Id", "Nombre", "Telefono", "Estado" };
 		modelo.setDataVector(null, columna);
 		for (Cliente cliente : Sistema.getInstance().getMisClientes()) {
+			if (cliente == null || !pasaFiltro(cliente)) {
+				continue;
+			}
 			String telefono = cliente.getTelefono();
 			String estado = cliente.isDesactivado() ? "Desactivado" : "Activo";
 
@@ -138,17 +199,7 @@ public class ListarCliente extends JDialog {
 			return;
 		}
 
-		boolean tieneDeuda = false;
-		if (cliente.getFacturas() != null) {
-			for (Factura factura : cliente.getFacturas()) {
-				if (factura != null && !factura.isPagada()) {
-					tieneDeuda = true;
-					break;
-				}
-			}
-		}
-
-		if (tieneDeuda) {
+		if (clienteDebe(cliente)) {
 			JOptionPane.showMessageDialog(
 					this,
 					"No se puede eliminar el cliente porque tiene facturas pendientes de pago.",
@@ -157,18 +208,7 @@ public class ListarCliente extends JDialog {
 			);
 			return;
 		}
-		/*for (Contrato contrato : Sistema.getInstance().getMisContratos()) {
-			if (!contrato.getEstadoContrato() || contrato.getCliente() == null) {
-				continue;
-			}
 
-			if (cliente.getIdCliente().equals(contrato.getCliente().getIdCliente())) {
-				JOptionPane.showMessageDialog(this,
-						"No se puede eliminar un cliente que este activo en un contrato.", "Error",
-						JOptionPane.WARNING_MESSAGE);
-				return;
-			}
-		}*/
 		int opcion = JOptionPane.showConfirmDialog(this, "¿Está seguro que desea eliminar este cliente?",
 				"Confirmar eliminación", JOptionPane.YES_NO_OPTION);
 

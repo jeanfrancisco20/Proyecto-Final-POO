@@ -11,10 +11,12 @@ import java.util.Date;
 
 import javax.swing.JButton;
 import javax.swing.JDialog;
+import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
+import javax.swing.JTextField;
 import javax.swing.border.EmptyBorder;
 import javax.swing.event.ListSelectionEvent;
 import javax.swing.event.ListSelectionListener;
@@ -34,6 +36,7 @@ public class NominaEmpleado extends JDialog {
 	private JButton btnSalir;
 	private JButton btnEditar;
 	private JButton btnDespedir;
+	private JTextField nominaTotalTxt;
 
 	public static void main(String[] args) {
 		try {
@@ -71,9 +74,24 @@ public class NominaEmpleado extends JDialog {
 		scrollPane.setViewportView(table);
 
 		{
+			JPanel southPanel = new JPanel();
+			southPanel.setLayout(new BorderLayout(0, 0));
+			getContentPane().add(southPanel, BorderLayout.SOUTH);
+
+			JPanel totalPanel = new JPanel();
+			totalPanel.setLayout(new FlowLayout(FlowLayout.LEFT, 10, 4));
+			southPanel.add(totalPanel, BorderLayout.NORTH);
+
+			JLabel nominaTotalLbl = new JLabel("Nómina Total:");
+			totalPanel.add(nominaTotalLbl);
+
+			nominaTotalTxt = new JTextField(14);
+			nominaTotalTxt.setEditable(false);
+			totalPanel.add(nominaTotalTxt);
+
 			JPanel buttonPane = new JPanel();
 			buttonPane.setLayout(new FlowLayout(FlowLayout.RIGHT));
-			getContentPane().add(buttonPane, BorderLayout.SOUTH);
+			southPanel.add(buttonPane, BorderLayout.SOUTH);
 			{
 				btnDespedir = new JButton("Despedir");
 				btnDespedir.addActionListener(new ActionListener() {
@@ -113,6 +131,8 @@ public class NominaEmpleado extends JDialog {
 		String[] columnas = { "Id", "Nombre", "Puesto", "Tiempo", "Tipo", "Salario" };
 		modelo.setDataVector(null, columnas);
 
+		float nominaTotal = 0f;
+
 		for (Empleado emp : Sistema.getInstance().getMisEmpleados()) {
 			String id = emp.getIdEmpleado();
 			String nombre = emp.getNombre();
@@ -130,9 +150,13 @@ public class NominaEmpleado extends JDialog {
 				salario += com.getVentasRealizadas() * com.getComisionPorVenta();
 			}
 
+			nominaTotal += salario;
+
 			Object[] fila = { id, nombre, puesto, tiempo, tipo, salario };
 			modelo.addRow(fila);
 		}
+
+		nominaTotalTxt.setText(String.format("%.2f", nominaTotal));
 
 		btnEditar.setEnabled(false);
 		btnDespedir.setEnabled(false);

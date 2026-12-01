@@ -6,6 +6,7 @@ import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.text.SimpleDateFormat;
 
 import javax.swing.JButton;
 import javax.swing.JDialog;
@@ -167,6 +168,8 @@ public class ListContrato extends JDialog {
 		if (vdbtn != null)
 			vdbtn.setEnabled(false);
 
+		SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
+		
 		for (Contrato aux : Sistema.getInstance().getMisContratos()) {
 			String clienteStr = (aux.getCliente() != null)
 					? aux.getCliente().getIdCliente() + " - " + aux.getCliente().getNombre()
@@ -184,7 +187,7 @@ public class ListContrato extends JDialog {
 			row[2] = empleadoStr;
 			row[3] = planStr;
 			row[4] = estadoStr;
-			row[5] = (aux.getFechaInicio() != null) ? aux.getFechaInicio().toString() : "";
+			row[5] = (aux.getFechaInicio() != null) ? sdf.format(aux.getFechaInicio()) : "";
 			row[6] = aux.getCargoFijoMensual();
 			model.addRow(row);
 		}

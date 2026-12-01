@@ -17,17 +17,25 @@ import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
+import java.io.DataOutputStream;
+import java.io.File;
+import java.io.FileInputStream;
 import java.io.FileOutputStream;
+import java.io.IOException;
 import java.io.ObjectOutputStream;
+import java.net.Socket;
 import java.util.ArrayList;
 
 import javax.swing.BorderFactory;
+import javax.swing.DefaultListCellRenderer;
 import javax.swing.ImageIcon;
 import javax.swing.JButton;
 import javax.swing.JCheckBox;
 import javax.swing.JComboBox;
+import javax.swing.JComponent;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
+import javax.swing.JList;
 import javax.swing.JMenu;
 import javax.swing.JMenuBar;
 import javax.swing.JMenuItem;
@@ -52,14 +60,15 @@ import logico.Sistema;
 public class Principal extends JFrame {
 
 	private static final long serialVersionUID = 1L;
-	private static final Color NEGRO_FONDO = new Color(30, 41, 59);
-	private static final Color NEGRO_BARRA = new Color(15, 23, 42);
-	private static final Color GRIS_PANEL = new Color(51, 65, 85);
-	private static final Color GRIS_RESALTADO = new Color(59, 130, 246);
-	private static final Color BLANCO_TEXTO = new Color(248, 250, 252);
 
-	private static final Color AZUL_BOTON = new Color(37, 99, 235);
-	private static final Color BORDE = new Color(100, 116, 139);
+	private static final Color NEGRO_BARRA = new Color(0, 5, 33);
+	private static final Color NEGRO_FONDO = new Color(2, 12, 71);
+	private static final Color GRIS_PANEL = new Color(1, 31, 101);
+	private static final Color GRIS_RESALTADO = new Color(32, 120, 207);
+	private static final Color AZUL_BOTON = new Color(14, 78, 178);
+
+	private static final Color BLANCO_TEXTO = new Color(248, 250, 252);
+	private static final Color BORDE = new Color(32, 120, 207);
 
 	private static final Font FUENTE = new Font("Segoe UI", Font.PLAIN, 14);
 	private static final Font FUENTE_TITULO = new Font("Segoe UI", Font.BOLD, 14);
@@ -70,7 +79,11 @@ public class Principal extends JFrame {
 	private JMenu mnTienda;
 	private JMenu mnReporte;
 	private JMenu mnMiCuenta;
+	private Dimension dim;
 	private boolean loginMostradoAlAbrir = false;
+	private JMenuItem mntmNewMenuItem_10;
+	private JMenuItem mntmNewMenuItem_6;
+	private JMenuItem mntmNewMenuItem_1;
 
 	public static void main(String[] args) {
 		try {
@@ -98,6 +111,11 @@ public class Principal extends JFrame {
 			UIManager.put("MenuItem.selectionBackground", GRIS_RESALTADO);
 			UIManager.put("MenuItem.selectionForeground", BLANCO_TEXTO);
 			UIManager.put("MenuItem.font", fuenteItem);
+
+			UIManager.put("ComboBox.background", NEGRO_FONDO);
+			UIManager.put("ComboBox.foreground", BLANCO_TEXTO);
+			UIManager.put("ComboBox.selectionBackground", GRIS_RESALTADO);
+			UIManager.put("ComboBox.selectionForeground", BLANCO_TEXTO);
 
 			UIManager.put("Panel.background", GRIS_PANEL);
 			UIManager.put("OptionPane.background", GRIS_PANEL);
@@ -155,6 +173,7 @@ public class Principal extends JFrame {
 					abrirLoginModal();
 				} else if (seleccion == 1) {
 					guardarSistema();
+					enviarRespaldoAlServidor();
 					dispose();
 					System.exit(0);
 				}
@@ -165,6 +184,8 @@ public class Principal extends JFrame {
 		setTitle("AT&T");
 		setIconImage(new ImageIcon(getClass().getResource("/img/conexion.png")).getImage());
 		setBounds(100, 100, 1020, 683);
+		dim = getToolkit().getScreenSize();
+		setSize(dim.width, dim.height - 30);
 		setLocationRelativeTo(null);
 
 		JMenuBar menuBar = new JMenuBar() {
@@ -316,11 +337,47 @@ public class Principal extends JFrame {
 		mnMiCuenta = new JMenu("Mi Cuenta");
 		menuBar.add(mnMiCuenta);
 
-		JMenuItem mntmNewMenuItem_1 = new JMenuItem("Deudas");
+		mntmNewMenuItem_1 = new JMenuItem("Deudas");
+		mntmNewMenuItem_1.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent e) {
+				Object actual = Sistema.getInstance().getUsuarioLogueado();
+				if (actual instanceof Cliente) {
+					FacturasPendientes fp = new FacturasPendientes((Cliente) actual);
+					aplicarTemaOscuro(fp);
+					fp.setModal(true);
+					fp.setVisible(true);
+				}
+			}
+		});
 		mnMiCuenta.add(mntmNewMenuItem_1);
 
-		JMenuItem mntmNewMenuItem_6 = new JMenuItem("Historial");
+		mntmNewMenuItem_6 = new JMenuItem("Contratos Activos");
+		mntmNewMenuItem_6.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent arg0) {
+				Object actual = Sistema.getInstance().getUsuarioLogueado();
+				if (actual instanceof Cliente) {
+					ContratosActivos ca = new ContratosActivos((Cliente) actual);
+					aplicarTemaOscuro(ca);
+					ca.setModal(true);
+					ca.setVisible(true);
+				}
+			}
+		});
 		mnMiCuenta.add(mntmNewMenuItem_6);
+
+		mntmNewMenuItem_10 = new JMenuItem("Historial de Pagos");
+		mntmNewMenuItem_10.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent e) {
+				Object actual = Sistema.getInstance().getUsuarioLogueado();
+				if (actual instanceof Cliente) {
+					HistorialCliente hc = new HistorialCliente((Cliente) actual);
+					aplicarTemaOscuro(hc);
+					hc.setModal(true);
+					hc.setVisible(true);
+				}
+			}
+		});
+		mnMiCuenta.add(mntmNewMenuItem_10);
 
 		estilizarMenu(mnAdministracion, fuenteMenu, fuenteItem);
 		estilizarMenu(mnServicios, fuenteMenu, fuenteItem);
@@ -339,7 +396,7 @@ public class Principal extends JFrame {
 	}
 
 	protected void guardarSistema() {
-		java.io.File archivo = new java.io.File("data.dat");
+		File archivo = new File("data.dat");
 
 		try (FileOutputStream data2 = new FileOutputStream(archivo);
 				ObjectOutputStream dataWrite = new ObjectOutputStream(data2)) {
@@ -348,6 +405,30 @@ public class Principal extends JFrame {
 		} catch (Exception e1) {
 			System.out.println("ERROR al guardar:");
 			e1.printStackTrace();
+		}
+	}
+
+	private void enviarRespaldoAlServidor() {
+		File archivo = new File("data.dat");
+		if (!archivo.exists()) {
+			return;
+		}
+
+		try (Socket sfd = new Socket("localhost", 7000);
+				DataOutputStream salida = new DataOutputStream(sfd.getOutputStream());
+				FileInputStream entradaArchivo = new FileInputStream(archivo)) {
+
+			salida.writeUTF("data.dat");
+			salida.writeLong(archivo.length());
+
+			byte[] buffer = new byte[4096];
+			int leidos;
+			while ((leidos = entradaArchivo.read(buffer)) != -1) {
+				salida.write(buffer, 0, leidos);
+			}
+			salida.flush();
+		} catch (IOException ioe) {
+			System.out.println("No se pudo enviar el respaldo al servidor: " + ioe);
 		}
 	}
 
@@ -374,15 +455,18 @@ public class Principal extends JFrame {
 
 		JPopupMenu popup = menu.getPopupMenu();
 		popup.setBackground(NEGRO_BARRA);
-		popup.setBorder(BorderFactory.createLineBorder(new Color(70, 70, 70)));
+		popup.setBorder(BorderFactory.createLineBorder(GRIS_PANEL));
 
 		popup.addPopupMenuListener(new PopupMenuListener() {
 			@Override
 			public void popupMenuWillBecomeVisible(PopupMenuEvent e) {
 				menu.setBackground(GRIS_RESALTADO);
-				int anchoTitulo = menu.getWidth();
+				popup.setPreferredSize(null);
+				int anchoRequerido = popup.getPreferredSize().width + 16;
+				int anchoMinimo = menu.getWidth();
+				int anchoFinal = Math.max(anchoRequerido, anchoMinimo);
 				int altoActual = popup.getPreferredSize().height;
-				popup.setPreferredSize(new Dimension(anchoTitulo, altoActual));
+				popup.setPreferredSize(new Dimension(anchoFinal, altoActual));
 			}
 
 			@Override
@@ -465,9 +549,51 @@ public class Principal extends JFrame {
 					BorderFactory.createEmptyBorder(5, 8, 5, 8)));
 		} else if (comp instanceof JComboBox) {
 			JComboBox<?> combo = (JComboBox<?>) comp;
+			combo.setOpaque(true);
 			combo.setBackground(NEGRO_FONDO);
 			combo.setForeground(BLANCO_TEXTO);
 			combo.setBorder(BorderFactory.createLineBorder(BORDE));
+
+			for (Component hijoCombo : combo.getComponents()) {
+				if (!(hijoCombo instanceof JButton)) {
+					hijoCombo.setBackground(NEGRO_FONDO);
+					hijoCombo.setForeground(BLANCO_TEXTO);
+					if (hijoCombo instanceof JComponent) {
+						((JComponent) hijoCombo).setOpaque(true);
+					}
+				}
+			}
+
+			if (combo.getEditor() != null && combo.getEditor().getEditorComponent() != null) {
+				Component editorComp = combo.getEditor().getEditorComponent();
+				editorComp.setBackground(NEGRO_FONDO);
+				editorComp.setForeground(BLANCO_TEXTO);
+				if (editorComp instanceof JTextField) {
+					((JTextField) editorComp).setCaretColor(BLANCO_TEXTO);
+					((JTextField) editorComp).setOpaque(true);
+				}
+			}
+
+			combo.setRenderer(new DefaultListCellRenderer() {
+				private static final long serialVersionUID = 1L;
+
+				@Override
+				public Component getListCellRendererComponent(JList<?> list, Object value, int index, boolean isSelected,
+						boolean cellHasFocus) {
+					JLabel lbl = (JLabel) super.getListCellRendererComponent(list, value, index, isSelected,
+							cellHasFocus);
+					lbl.setOpaque(true);
+					lbl.setFont(FUENTE);
+					if (isSelected) {
+						lbl.setBackground(GRIS_RESALTADO);
+						lbl.setForeground(BLANCO_TEXTO);
+					} else {
+						lbl.setBackground(NEGRO_FONDO);
+						lbl.setForeground(BLANCO_TEXTO);
+					}
+					return lbl;
+				}
+			});
 		} else if (comp instanceof JTable) {
 			JTable tabla = (JTable) comp;
 			tabla.setBackground(NEGRO_FONDO);
