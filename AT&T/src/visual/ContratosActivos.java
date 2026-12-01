@@ -20,6 +20,7 @@ import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.text.SimpleDateFormat;
 
 public class ContratosActivos extends JDialog {
 
@@ -105,6 +106,8 @@ public class ContratosActivos extends JDialog {
 			return;
 		}
 
+		SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
+		
 		for (Contrato c : Sistema.getInstance().getMisContratos()) {
 			if (c != null && c.getEstadoContrato() && c.getCliente() != null
 				&& c.getCliente().getIdCliente().equals(this.clienteActual.getIdCliente())) {
@@ -121,7 +124,7 @@ public class ContratosActivos extends JDialog {
 							textoCliente,
 							textoPlan,
 							textoComercial,
-							c.getFechaInicio(),
+							(c.getFechaInicio() != null) ? sdf.format(c.getFechaInicio()) : "",
 							c.getCargoFijoMensual()
 				};
 				model.addRow(fila);

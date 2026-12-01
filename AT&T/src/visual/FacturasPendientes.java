@@ -21,6 +21,7 @@ import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.text.SimpleDateFormat;
 
 public class FacturasPendientes extends JDialog {
 
@@ -149,12 +150,13 @@ public class FacturasPendientes extends JDialog {
 		if (clienteActual == null || clienteActual.getFacturas() == null) {
 			return;
 		}
-		
+		SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
+
 		for (Factura f : clienteActual.getFacturas()) {
 			if (f != null && !f.isPagada()) {
 				Object[] fila = {
 					f.getIdFactura(),
-					f.getFechaEmision(),
+					(f.getFechaEmision() != null) ? sdf.format(f.getFechaEmision()) : "",
 					f.getMontoTotal()
 				};
 				model.addRow(fila);
