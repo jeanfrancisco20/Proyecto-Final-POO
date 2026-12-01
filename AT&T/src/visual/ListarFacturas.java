@@ -87,7 +87,7 @@ public class ListarFacturas extends JDialog {
 		fechaFinSpn.setEditor(new JSpinner.DateEditor(fechaFinSpn, "dd/MM/yyyy"));
 		topPanel.add(fechaFinSpn);
 
-		generarReporteBtn = new JButton("Generar Reporte");
+		generarReporteBtn = new JButton("Filtrar Por Fecha");
 		generarReporteBtn.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent e) {
 				filtrarPorFecha = true;
@@ -96,7 +96,7 @@ public class ListarFacturas extends JDialog {
 		});
 		topPanel.add(generarReporteBtn);
 
-		verTodoBtn = new JButton("Ver Todo");
+		verTodoBtn = new JButton("Mostrar Todo");
 		verTodoBtn.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent e) {
 				filtrarPorFecha = false;
