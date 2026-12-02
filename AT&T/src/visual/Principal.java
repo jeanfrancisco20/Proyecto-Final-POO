@@ -6,6 +6,7 @@ import java.awt.Component;
 import java.awt.Container;
 import java.awt.Dimension;
 import java.awt.EventQueue;
+import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.Graphics;
 import java.awt.Image;
@@ -51,6 +52,8 @@ import javax.swing.border.EmptyBorder;
 import javax.swing.event.PopupMenuEvent;
 import javax.swing.event.PopupMenuListener;
 
+import org.jfree.chart.ChartPanel;
+
 import logico.Administrativo;
 import logico.Cliente;
 import logico.Comercial;
@@ -74,6 +77,9 @@ public class Principal extends JFrame {
 	private static final Font FUENTE_TITULO = new Font("Segoe UI", Font.BOLD, 14);
 
 	private JPanel contentPane;
+	private PanelGraficas panelGraficas;
+	private JPanel panelRespaldo;
+	private JButton btnGuardarRespaldo;
 	private JMenu mnAdministracion;
 	private JMenu mnServicios;
 	private JMenu mnTienda;
@@ -142,6 +148,9 @@ public class Principal extends JFrame {
 		loginDialog.setVisible(true);
 
 		if (Sistema.getInstance().getUsuarioLogueado() == null) {
+			if (panelGraficas != null) {
+				panelGraficas.detenerHilo();
+			}
 			dispose();
 			System.exit(0);
 		}
@@ -172,6 +181,9 @@ public class Principal extends JFrame {
 					guardarSistema();
 					abrirLoginModal();
 				} else if (seleccion == 1) {
+					if (panelGraficas != null) {
+						panelGraficas.detenerHilo();
+					}
 					guardarSistema();
 					enviarRespaldoAlServidor();
 					dispose();
@@ -392,6 +404,37 @@ public class Principal extends JFrame {
 		contentPane.setLayout(new BorderLayout(0, 0));
 		setContentPane(contentPane);
 
+		panelGraficas = new PanelGraficas();
+		panelGraficas.setVisible(false);
+		contentPane.add(panelGraficas, BorderLayout.CENTER);
+
+		panelRespaldo = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+		panelRespaldo.setBackground(GRIS_PANEL);
+		panelRespaldo.setVisible(false);
+
+		btnGuardarRespaldo = new JButton("Guardar Respaldo");
+		btnGuardarRespaldo.setBackground(AZUL_BOTON);
+		btnGuardarRespaldo.setForeground(Color.WHITE);
+		btnGuardarRespaldo.setFocusPainted(false);
+		btnGuardarRespaldo.setBorderPainted(false);
+		btnGuardarRespaldo.setOpaque(true);
+		btnGuardarRespaldo.setBorder(BorderFactory.createEmptyBorder(8, 15, 8, 15));
+		btnGuardarRespaldo.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent e) {
+				guardarSistema();
+				if (enviarRespaldoAlServidor()) {
+					JOptionPane.showMessageDialog(Principal.this, "Respaldo enviado al servidor correctamente.",
+							"Respaldo", JOptionPane.INFORMATION_MESSAGE);
+				} else {
+					JOptionPane.showMessageDialog(Principal.this,
+							"No se pudo enviar el respaldo al servidor. Verifique que el servidor esté activo.",
+							"Aviso", JOptionPane.WARNING_MESSAGE);
+				}
+			}
+		});
+		panelRespaldo.add(btnGuardarRespaldo);
+		contentPane.add(panelRespaldo, BorderLayout.SOUTH);
+
 		configurarPermisosPorUsuario();
 	}
 
@@ -408,10 +451,10 @@ public class Principal extends JFrame {
 		}
 	}
 
-	private void enviarRespaldoAlServidor() {
+	private boolean enviarRespaldoAlServidor() {
 		File archivo = new File("data.dat");
 		if (!archivo.exists()) {
-			return;
+			return false;
 		}
 
 		try (Socket sfd = new Socket("localhost", 7000);
@@ -427,8 +470,10 @@ public class Principal extends JFrame {
 				salida.write(buffer, 0, leidos);
 			}
 			salida.flush();
+			return true;
 		} catch (IOException ioe) {
 			System.out.println("No se pudo enviar el respaldo al servidor: " + ioe);
+			return false;
 		}
 	}
 
@@ -517,6 +562,10 @@ public class Principal extends JFrame {
 	}
 
 	private void estilizarComponenteRecursivo(Component comp) {
+		if (comp instanceof ChartPanel) {
+			return;
+		}
+
 		comp.setFont(FUENTE);
 
 		if (comp instanceof JPanel) {
@@ -631,6 +680,13 @@ public class Principal extends JFrame {
 		mnReporte.setVisible(false);
 		mnMiCuenta.setVisible(false);
 
+		if (panelGraficas != null) {
+			panelGraficas.setVisible(false);
+		}
+		if (panelRespaldo != null) {
+			panelRespaldo.setVisible(false);
+		}
+
 		Object actual = Sistema.getInstance().getUsuarioLogueado();
 
 		if (actual instanceof Administrativo) {
@@ -638,6 +694,13 @@ public class Principal extends JFrame {
 			mnServicios.setVisible(true);
 			mnTienda.setVisible(true);
 			mnReporte.setVisible(true);
+			if (panelGraficas != null) {
+				panelGraficas.actualizarDatos();
+				panelGraficas.setVisible(true);
+			}
+			if (panelRespaldo != null) {
+				panelRespaldo.setVisible(true);
+			}
 		} else if (actual instanceof Comercial) {
 			mnServicios.setVisible(true);
 			mnTienda.setVisible(true);
