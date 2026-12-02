@@ -10,7 +10,6 @@ import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.Graphics;
 import java.awt.Image;
-import java.awt.SystemColor;
 import java.awt.Window;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
@@ -53,6 +52,15 @@ import javax.swing.event.PopupMenuEvent;
 import javax.swing.event.PopupMenuListener;
 
 import org.jfree.chart.ChartPanel;
+import org.jfree.chart.JFreeChart;
+import org.jfree.chart.axis.CategoryAxis;
+import org.jfree.chart.axis.ValueAxis;
+import org.jfree.chart.plot.CategoryPlot;
+import org.jfree.chart.plot.PiePlot;
+import org.jfree.chart.plot.Plot;
+import org.jfree.chart.plot.XYPlot;
+import org.jfree.chart.renderer.category.CategoryItemRenderer;
+import org.jfree.chart.renderer.xy.XYItemRenderer;
 
 import logico.Administrativo;
 import logico.Cliente;
@@ -64,14 +72,22 @@ public class Principal extends JFrame {
 
 	private static final long serialVersionUID = 1L;
 
-	private static final Color NEGRO_BARRA = new Color(0, 5, 33);
-	private static final Color NEGRO_FONDO = new Color(2, 12, 71);
-	private static final Color GRIS_PANEL = new Color(1, 31, 101);
-	private static final Color GRIS_RESALTADO = new Color(32, 120, 207);
-	private static final Color AZUL_BOTON = new Color(14, 78, 178);
-
-	private static final Color BLANCO_TEXTO = new Color(248, 250, 252);
-	private static final Color BORDE = new Color(32, 120, 207);
+	private static final Color GRIS_FONDO = new Color(206, 211, 218);
+	private static final Color GRIS_BARRA = new Color(189, 195, 204);
+	private static final Color GRIS_SUAVE = new Color(216, 220, 226);
+	private static final Color GRIS_GRAFICA = new Color(224, 227, 232);
+	private static final Color GRIS_REJILLA = new Color(175, 182, 192);
+	private static final Color BEIGE_TARJETA = new Color(244, 239, 229);
+	private static final Color BEIGE_CAMPO = new Color(248, 244, 236);
+	private static final Color AZUL_MARINO = new Color(15, 37, 74);
+	private static final Color AZUL_MARINO_CLARO = new Color(28, 60, 112);
+	private static final Color AZUL_GRAFICA_1 = new Color(23, 58, 115);
+	private static final Color AZUL_GRAFICA_2 = new Color(68, 114, 168);
+	private static final Color BEIGE_GRAFICA = new Color(196, 173, 134);
+	private static final Color SALVIA_GRAFICA = new Color(92, 138, 126);
+	private static final Color BLANCO_TEXTO = new Color(252, 253, 255);
+	private static final Color BORDE_GRIS = new Color(152, 160, 172);
+	private static final Color BORDE_BEIGE = new Color(204, 194, 176);
 
 	private static final Font FUENTE = new Font("Segoe UI", Font.PLAIN, 14);
 	private static final Font FUENTE_TITULO = new Font("Segoe UI", Font.BOLD, 14);
@@ -99,33 +115,33 @@ public class Principal extends JFrame {
 			Font fuenteMenu = new Font("Segoe UI", Font.BOLD, 14);
 			Font fuenteItem = new Font("Segoe UI", Font.PLAIN, 13);
 
-			UIManager.put("MenuBar.background", NEGRO_BARRA);
-			UIManager.put("MenuBar.foreground", BLANCO_TEXTO);
+			UIManager.put("MenuBar.background", GRIS_BARRA);
+			UIManager.put("MenuBar.foreground", AZUL_MARINO);
 			UIManager.put("MenuBar.font", fuenteMenu);
 
-			UIManager.put("Menu.background", NEGRO_BARRA);
-			UIManager.put("Menu.foreground", BLANCO_TEXTO);
-			UIManager.put("Menu.selectionBackground", GRIS_RESALTADO);
+			UIManager.put("Menu.background", GRIS_BARRA);
+			UIManager.put("Menu.foreground", AZUL_MARINO);
+			UIManager.put("Menu.selectionBackground", AZUL_MARINO);
 			UIManager.put("Menu.selectionForeground", BLANCO_TEXTO);
 			UIManager.put("Menu.font", fuenteMenu);
 
-			UIManager.put("PopupMenu.background", NEGRO_BARRA);
-			UIManager.put("PopupMenu.foreground", BLANCO_TEXTO);
+			UIManager.put("PopupMenu.background", BEIGE_TARJETA);
+			UIManager.put("PopupMenu.foreground", AZUL_MARINO);
 
-			UIManager.put("MenuItem.background", NEGRO_BARRA);
-			UIManager.put("MenuItem.foreground", BLANCO_TEXTO);
-			UIManager.put("MenuItem.selectionBackground", GRIS_RESALTADO);
+			UIManager.put("MenuItem.background", BEIGE_TARJETA);
+			UIManager.put("MenuItem.foreground", AZUL_MARINO);
+			UIManager.put("MenuItem.selectionBackground", AZUL_MARINO);
 			UIManager.put("MenuItem.selectionForeground", BLANCO_TEXTO);
 			UIManager.put("MenuItem.font", fuenteItem);
 
-			UIManager.put("ComboBox.background", NEGRO_FONDO);
-			UIManager.put("ComboBox.foreground", BLANCO_TEXTO);
-			UIManager.put("ComboBox.selectionBackground", GRIS_RESALTADO);
+			UIManager.put("ComboBox.background", BEIGE_CAMPO);
+			UIManager.put("ComboBox.foreground", AZUL_MARINO);
+			UIManager.put("ComboBox.selectionBackground", AZUL_MARINO);
 			UIManager.put("ComboBox.selectionForeground", BLANCO_TEXTO);
 
-			UIManager.put("Panel.background", GRIS_PANEL);
-			UIManager.put("OptionPane.background", GRIS_PANEL);
-			UIManager.put("OptionPane.messageForeground", BLANCO_TEXTO);
+			UIManager.put("Panel.background", GRIS_FONDO);
+			UIManager.put("OptionPane.background", BEIGE_TARJETA);
+			UIManager.put("OptionPane.messageForeground", AZUL_MARINO);
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
@@ -192,7 +208,7 @@ public class Principal extends JFrame {
 			}
 		});
 
-		setBackground(SystemColor.menu);
+		setBackground(GRIS_FONDO);
 		setTitle("AT&T");
 		setIconImage(new ImageIcon(getClass().getResource("/img/conexion.png")).getImage());
 		setBounds(100, 100, 1020, 683);
@@ -205,7 +221,7 @@ public class Principal extends JFrame {
 
 			@Override
 			protected void paintComponent(Graphics g) {
-				g.setColor(NEGRO_BARRA);
+				g.setColor(GRIS_BARRA);
 				g.fillRect(0, 0, getWidth(), getHeight());
 			}
 		};
@@ -398,8 +414,8 @@ public class Principal extends JFrame {
 		estilizarMenu(mnMiCuenta, fuenteMenu, fuenteItem);
 
 		contentPane = new JPanel();
-		contentPane.setBackground(GRIS_PANEL);
-		contentPane.setForeground(SystemColor.scrollbar);
+		contentPane.setBackground(GRIS_FONDO);
+		contentPane.setForeground(AZUL_MARINO);
 		contentPane.setBorder(new EmptyBorder(5, 5, 5, 5));
 		contentPane.setLayout(new BorderLayout(0, 0));
 		setContentPane(contentPane);
@@ -409,12 +425,13 @@ public class Principal extends JFrame {
 		contentPane.add(panelGraficas, BorderLayout.CENTER);
 
 		panelRespaldo = new JPanel(new FlowLayout(FlowLayout.RIGHT));
-		panelRespaldo.setBackground(GRIS_PANEL);
+		panelRespaldo.setBackground(GRIS_SUAVE);
+		panelRespaldo.setBorder(BorderFactory.createMatteBorder(1, 0, 0, 0, BORDE_GRIS));
 		panelRespaldo.setVisible(false);
 
 		btnGuardarRespaldo = new JButton("Guardar Respaldo");
-		btnGuardarRespaldo.setBackground(AZUL_BOTON);
-		btnGuardarRespaldo.setForeground(Color.WHITE);
+		btnGuardarRespaldo.setBackground(AZUL_MARINO);
+		btnGuardarRespaldo.setForeground(BLANCO_TEXTO);
 		btnGuardarRespaldo.setFocusPainted(false);
 		btnGuardarRespaldo.setBorderPainted(false);
 		btnGuardarRespaldo.setOpaque(true);
@@ -479,33 +496,36 @@ public class Principal extends JFrame {
 
 	private void estilizarMenu(JMenu menu, Font fuenteMenu, Font fuenteItem) {
 		menu.setFont(fuenteMenu);
-		menu.setForeground(BLANCO_TEXTO);
-		menu.setBackground(NEGRO_BARRA);
+		menu.setForeground(AZUL_MARINO);
+		menu.setBackground(GRIS_BARRA);
 		menu.setOpaque(true);
 		menu.setBorder(new EmptyBorder(4, 12, 4, 12));
 
 		menu.addMouseListener(new MouseAdapter() {
 			@Override
 			public void mouseEntered(MouseEvent e) {
-				menu.setBackground(GRIS_RESALTADO);
+				menu.setBackground(AZUL_MARINO_CLARO);
+				menu.setForeground(BLANCO_TEXTO);
 			}
 
 			@Override
 			public void mouseExited(MouseEvent e) {
 				if (!menu.isSelected() && !menu.isPopupMenuVisible()) {
-					menu.setBackground(NEGRO_BARRA);
+					menu.setBackground(GRIS_BARRA);
+					menu.setForeground(AZUL_MARINO);
 				}
 			}
 		});
 
 		JPopupMenu popup = menu.getPopupMenu();
-		popup.setBackground(NEGRO_BARRA);
-		popup.setBorder(BorderFactory.createLineBorder(GRIS_PANEL));
+		popup.setBackground(BEIGE_TARJETA);
+		popup.setBorder(BorderFactory.createLineBorder(BORDE_BEIGE));
 
 		popup.addPopupMenuListener(new PopupMenuListener() {
 			@Override
 			public void popupMenuWillBecomeVisible(PopupMenuEvent e) {
-				menu.setBackground(GRIS_RESALTADO);
+				menu.setBackground(AZUL_MARINO);
+				menu.setForeground(BLANCO_TEXTO);
 				popup.setPreferredSize(null);
 				int anchoRequerido = popup.getPreferredSize().width + 16;
 				int anchoMinimo = menu.getWidth();
@@ -516,12 +536,14 @@ public class Principal extends JFrame {
 
 			@Override
 			public void popupMenuWillBecomeInvisible(PopupMenuEvent e) {
-				menu.setBackground(NEGRO_BARRA);
+				menu.setBackground(GRIS_BARRA);
+				menu.setForeground(AZUL_MARINO);
 			}
 
 			@Override
 			public void popupMenuCanceled(PopupMenuEvent e) {
-				menu.setBackground(NEGRO_BARRA);
+				menu.setBackground(GRIS_BARRA);
+				menu.setForeground(AZUL_MARINO);
 			}
 		});
 
@@ -529,20 +551,22 @@ public class Principal extends JFrame {
 			if (menu.getMenuComponent(i) instanceof JMenuItem) {
 				JMenuItem item = (JMenuItem) menu.getMenuComponent(i);
 				item.setFont(fuenteItem);
-				item.setForeground(BLANCO_TEXTO);
+				item.setForeground(AZUL_MARINO);
 				item.setOpaque(true);
-				item.setBackground(NEGRO_BARRA);
+				item.setBackground(BEIGE_TARJETA);
 				item.setBorder(new EmptyBorder(6, 12, 6, 12));
 
 				item.addMouseListener(new MouseAdapter() {
 					@Override
 					public void mouseEntered(MouseEvent e) {
-						item.setBackground(GRIS_RESALTADO);
+						item.setBackground(AZUL_MARINO);
+						item.setForeground(BLANCO_TEXTO);
 					}
 
 					@Override
 					public void mouseExited(MouseEvent e) {
-						item.setBackground(NEGRO_BARRA);
+						item.setBackground(BEIGE_TARJETA);
+						item.setForeground(AZUL_MARINO);
 					}
 				});
 			}
@@ -554,59 +578,137 @@ public class Principal extends JFrame {
 			return;
 		}
 		if (ventana instanceof JFrame) {
-			((JFrame) ventana).getContentPane().setBackground(GRIS_PANEL);
+			((JFrame) ventana).getContentPane().setBackground(GRIS_FONDO);
 		} else if (ventana instanceof javax.swing.JDialog) {
-			((javax.swing.JDialog) ventana).getContentPane().setBackground(GRIS_PANEL);
+			((javax.swing.JDialog) ventana).getContentPane().setBackground(GRIS_FONDO);
 		}
 		estilizarComponenteRecursivo(ventana);
 	}
 
+	private void estilizarGrafica(ChartPanel chartPanel) {
+		chartPanel.setBackground(GRIS_GRAFICA);
+		JFreeChart chart = chartPanel.getChart();
+		if (chart == null) {
+			return;
+		}
+
+		chart.setBackgroundPaint(GRIS_GRAFICA);
+		if (chart.getTitle() != null) {
+			chart.getTitle().setPaint(AZUL_MARINO);
+		}
+		if (chart.getLegend() != null) {
+			chart.getLegend().setBackgroundPaint(GRIS_GRAFICA);
+			chart.getLegend().setItemPaint(AZUL_MARINO);
+		}
+
+		Color[] paletaSeries = { AZUL_GRAFICA_1, AZUL_GRAFICA_2, SALVIA_GRAFICA, BEIGE_GRAFICA };
+		Plot plot = chart.getPlot();
+
+		if (plot instanceof CategoryPlot) {
+			CategoryPlot catPlot = (CategoryPlot) plot;
+			catPlot.setBackgroundPaint(BEIGE_CAMPO);
+			catPlot.setRangeGridlinePaint(GRIS_REJILLA);
+			catPlot.setDomainGridlinePaint(GRIS_REJILLA);
+
+			CategoryAxis domainAxis = catPlot.getDomainAxis();
+			if (domainAxis != null) {
+				domainAxis.setLabelPaint(AZUL_MARINO);
+				domainAxis.setTickLabelPaint(AZUL_MARINO);
+			}
+			ValueAxis rangeAxis = catPlot.getRangeAxis();
+			if (rangeAxis != null) {
+				rangeAxis.setLabelPaint(AZUL_MARINO);
+				rangeAxis.setTickLabelPaint(AZUL_MARINO);
+			}
+
+			CategoryItemRenderer renderer = catPlot.getRenderer();
+			if (renderer != null) {
+				for (int i = 0; i < paletaSeries.length; i++) {
+					renderer.setSeriesPaint(i, paletaSeries[i]);
+				}
+			}
+		} else if (plot instanceof XYPlot) {
+			XYPlot xyPlot = (XYPlot) plot;
+			xyPlot.setBackgroundPaint(BEIGE_CAMPO);
+			xyPlot.setRangeGridlinePaint(GRIS_REJILLA);
+			xyPlot.setDomainGridlinePaint(GRIS_REJILLA);
+
+			ValueAxis domainAxis = xyPlot.getDomainAxis();
+			if (domainAxis != null) {
+				domainAxis.setLabelPaint(AZUL_MARINO);
+				domainAxis.setTickLabelPaint(AZUL_MARINO);
+			}
+			ValueAxis rangeAxis = xyPlot.getRangeAxis();
+			if (rangeAxis != null) {
+				rangeAxis.setLabelPaint(AZUL_MARINO);
+				rangeAxis.setTickLabelPaint(AZUL_MARINO);
+			}
+
+			XYItemRenderer renderer = xyPlot.getRenderer();
+			if (renderer != null) {
+				for (int i = 0; i < paletaSeries.length; i++) {
+					renderer.setSeriesPaint(i, paletaSeries[i]);
+				}
+			}
+		} else if (plot instanceof PiePlot) {
+			PiePlot piePlot = (PiePlot) plot;
+			piePlot.setBackgroundPaint(GRIS_GRAFICA);
+			piePlot.setLabelBackgroundPaint(BEIGE_CAMPO);
+			piePlot.setLabelPaint(AZUL_MARINO);
+			piePlot.setSectionPaint(0, AZUL_GRAFICA_1);
+			piePlot.setSectionPaint(1, AZUL_GRAFICA_2);
+			piePlot.setSectionPaint(2, SALVIA_GRAFICA);
+			piePlot.setSectionPaint(3, BEIGE_GRAFICA);
+		}
+	}
+
 	private void estilizarComponenteRecursivo(Component comp) {
 		if (comp instanceof ChartPanel) {
+			estilizarGrafica((ChartPanel) comp);
 			return;
 		}
 
 		comp.setFont(FUENTE);
 
 		if (comp instanceof JPanel) {
-			comp.setBackground(GRIS_PANEL);
-			comp.setForeground(BLANCO_TEXTO);
+			comp.setBackground(GRIS_FONDO);
+			comp.setForeground(AZUL_MARINO);
 		} else if (comp instanceof JLabel) {
-			comp.setForeground(BLANCO_TEXTO);
+			comp.setForeground(AZUL_MARINO);
 			comp.setFont(FUENTE_TITULO);
 		} else if (comp instanceof JButton) {
 			JButton btn = (JButton) comp;
-			btn.setBackground(AZUL_BOTON);
-			btn.setForeground(Color.WHITE);
+			btn.setBackground(AZUL_MARINO);
+			btn.setForeground(BLANCO_TEXTO);
 			btn.setFocusPainted(false);
 			btn.setBorderPainted(false);
 			btn.setOpaque(true);
 			btn.setBorder(BorderFactory.createEmptyBorder(8, 15, 8, 15));
 		} else if (comp instanceof JTextField) {
 			JTextField txt = (JTextField) comp;
-			txt.setBackground(NEGRO_FONDO);
-			txt.setForeground(BLANCO_TEXTO);
-			txt.setCaretColor(BLANCO_TEXTO);
-			txt.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createLineBorder(BORDE, 1),
+			txt.setBackground(BEIGE_CAMPO);
+			txt.setForeground(AZUL_MARINO);
+			txt.setCaretColor(AZUL_MARINO);
+			txt.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createLineBorder(BORDE_BEIGE, 1),
 					BorderFactory.createEmptyBorder(6, 8, 6, 8)));
 		} else if (comp instanceof JTextArea) {
 			JTextArea txt = (JTextArea) comp;
-			txt.setBackground(NEGRO_FONDO);
-			txt.setForeground(BLANCO_TEXTO);
-			txt.setCaretColor(BLANCO_TEXTO);
-			txt.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createLineBorder(BORDE),
+			txt.setBackground(BEIGE_CAMPO);
+			txt.setForeground(AZUL_MARINO);
+			txt.setCaretColor(AZUL_MARINO);
+			txt.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createLineBorder(BORDE_BEIGE),
 					BorderFactory.createEmptyBorder(5, 8, 5, 8)));
 		} else if (comp instanceof JComboBox) {
 			JComboBox<?> combo = (JComboBox<?>) comp;
 			combo.setOpaque(true);
-			combo.setBackground(NEGRO_FONDO);
-			combo.setForeground(BLANCO_TEXTO);
-			combo.setBorder(BorderFactory.createLineBorder(BORDE));
+			combo.setBackground(BEIGE_CAMPO);
+			combo.setForeground(AZUL_MARINO);
+			combo.setBorder(BorderFactory.createLineBorder(BORDE_BEIGE));
 
 			for (Component hijoCombo : combo.getComponents()) {
 				if (!(hijoCombo instanceof JButton)) {
-					hijoCombo.setBackground(NEGRO_FONDO);
-					hijoCombo.setForeground(BLANCO_TEXTO);
+					hijoCombo.setBackground(BEIGE_CAMPO);
+					hijoCombo.setForeground(AZUL_MARINO);
 					if (hijoCombo instanceof JComponent) {
 						((JComponent) hijoCombo).setOpaque(true);
 					}
@@ -615,10 +717,10 @@ public class Principal extends JFrame {
 
 			if (combo.getEditor() != null && combo.getEditor().getEditorComponent() != null) {
 				Component editorComp = combo.getEditor().getEditorComponent();
-				editorComp.setBackground(NEGRO_FONDO);
-				editorComp.setForeground(BLANCO_TEXTO);
+				editorComp.setBackground(BEIGE_CAMPO);
+				editorComp.setForeground(AZUL_MARINO);
 				if (editorComp instanceof JTextField) {
-					((JTextField) editorComp).setCaretColor(BLANCO_TEXTO);
+					((JTextField) editorComp).setCaretColor(AZUL_MARINO);
 					((JTextField) editorComp).setOpaque(true);
 				}
 			}
@@ -634,35 +736,35 @@ public class Principal extends JFrame {
 					lbl.setOpaque(true);
 					lbl.setFont(FUENTE);
 					if (isSelected) {
-						lbl.setBackground(GRIS_RESALTADO);
+						lbl.setBackground(AZUL_MARINO);
 						lbl.setForeground(BLANCO_TEXTO);
 					} else {
-						lbl.setBackground(NEGRO_FONDO);
-						lbl.setForeground(BLANCO_TEXTO);
+						lbl.setBackground(BEIGE_CAMPO);
+						lbl.setForeground(AZUL_MARINO);
 					}
 					return lbl;
 				}
 			});
 		} else if (comp instanceof JTable) {
 			JTable tabla = (JTable) comp;
-			tabla.setBackground(NEGRO_FONDO);
-			tabla.setForeground(BLANCO_TEXTO);
+			tabla.setBackground(BEIGE_CAMPO);
+			tabla.setForeground(AZUL_MARINO);
 			tabla.setRowHeight(28);
-			tabla.setSelectionBackground(GRIS_RESALTADO);
+			tabla.setSelectionBackground(AZUL_MARINO);
 			tabla.setSelectionForeground(BLANCO_TEXTO);
 
 			if (tabla.getTableHeader() != null) {
-				tabla.getTableHeader().setBackground(NEGRO_BARRA);
+				tabla.getTableHeader().setBackground(AZUL_MARINO);
 				tabla.getTableHeader().setForeground(BLANCO_TEXTO);
 				tabla.getTableHeader().setFont(FUENTE_TITULO);
 			}
 		} else if (comp instanceof JScrollPane) {
 			JScrollPane sp = (JScrollPane) comp;
-			sp.getViewport().setBackground(NEGRO_FONDO);
+			sp.getViewport().setBackground(BEIGE_CAMPO);
 		} else if (comp instanceof JCheckBox) {
 			JCheckBox chk = (JCheckBox) comp;
-			chk.setBackground(GRIS_PANEL);
-			chk.setForeground(BLANCO_TEXTO);
+			chk.setBackground(GRIS_FONDO);
+			chk.setForeground(AZUL_MARINO);
 			chk.setFocusPainted(false);
 		}
 
@@ -696,6 +798,7 @@ public class Principal extends JFrame {
 			mnReporte.setVisible(true);
 			if (panelGraficas != null) {
 				panelGraficas.actualizarDatos();
+				estilizarComponenteRecursivo(panelGraficas);
 				panelGraficas.setVisible(true);
 			}
 			if (panelRespaldo != null) {
