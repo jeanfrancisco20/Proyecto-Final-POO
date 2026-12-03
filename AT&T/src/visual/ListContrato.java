@@ -50,7 +50,7 @@ public class ListContrato extends JDialog {
 	 */
 	public ListContrato() {
 		setTitle("Listar contratos");
-		setBounds(100, 100, 800, 600);
+		setBounds(100, 100, 1000, 600);
 		setLocationRelativeTo(null);
 
 		getContentPane().setLayout(new BorderLayout());
@@ -172,12 +172,12 @@ public class ListContrato extends JDialog {
 		
 		for (Contrato aux : Sistema.getInstance().getMisContratos()) {
 			String clienteStr = (aux.getCliente() != null)
-					? aux.getCliente().getIdCliente() + " - " + aux.getCliente().getNombre()
+					? aux.getCliente().getNombre()
 					: "";
 			String empleadoStr = (aux.getComercialAsignado() != null)
-					? aux.getComercialAsignado().getIdEmpleado() + " - " + aux.getComercialAsignado().getNombre()
+					? aux.getComercialAsignado().getNombre()
 					: "";
-			String planStr = (aux.getPlan() != null) ? aux.getPlan().getIdPlan() + " - " + aux.getPlan().getNombre()
+			String planStr = (aux.getPlan() != null) ? aux.getPlan().getNombre()
 					: "";
 			String estadoStr = aux.getEstadoContrato() ? "Activo" : "Inactivo";
 

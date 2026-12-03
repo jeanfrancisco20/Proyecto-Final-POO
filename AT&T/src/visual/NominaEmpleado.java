@@ -50,7 +50,7 @@ public class NominaEmpleado extends JDialog {
 
 	public NominaEmpleado() {
 		setTitle("Nómina de Empleados");
-		setBounds(100, 100, 800, 500);
+		setBounds(100, 100, 1000, 500);
 		setLocationRelativeTo(null);
 		getContentPane().setLayout(new BorderLayout());
 		contentPanel.setBorder(new EmptyBorder(5, 5, 5, 5));

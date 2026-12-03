@@ -237,9 +237,6 @@ public class Principal extends JFrame {
 		menuBar.add(mnAdministracion);
 
 		JMenuItem mntmNewMenuItem = new JMenuItem("Registrar Empleado");
-		ImageIcon iconRegistrar = new ImageIcon(getClass().getResource("/img/RegEmp.png"));
-		Image imgRegistrar = iconRegistrar.getImage().getScaledInstance(16, 16, Image.SCALE_SMOOTH);
-		mntmNewMenuItem.setIcon(new ImageIcon(imgRegistrar));
 		mntmNewMenuItem.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent e) {
 				RegEmpleado regEmpleado = new RegEmpleado(null);
@@ -251,9 +248,6 @@ public class Principal extends JFrame {
 		mnAdministracion.add(mntmNewMenuItem);
 
 		JMenuItem mntmNewMenuItem_2 = new JMenuItem("N\u00F3mina");
-		ImageIcon iconListEmp = new ImageIcon(getClass().getResource("/img/ListEmp.png"));
-		Image imgListEmp = iconListEmp.getImage().getScaledInstance(16, 16, Image.SCALE_SMOOTH);
-		mntmNewMenuItem_2.setIcon(new ImageIcon(imgListEmp));
 		mntmNewMenuItem_2.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent e) {
 				NominaEmpleado nominaEmpleado = new NominaEmpleado();
@@ -275,8 +269,6 @@ public class Principal extends JFrame {
 			}
 		});
 
-		ImageIcon iconListCli = new ImageIcon(getClass().getResource("/img/ListCli.png"));
-		Image imgListCli = iconListCli.getImage().getScaledInstance(16, 16, Image.SCALE_SMOOTH);
 
 		mnServicios = new JMenu("Servicios");
 		menuBar.add(mnServicios);
@@ -332,7 +324,6 @@ public class Principal extends JFrame {
 		menuBar.add(mnReporte);
 
 		JMenuItem mntmNewMenu_1 = new JMenuItem("Lista de Clientes");
-		mntmNewMenu_1.setIcon(new ImageIcon(imgListCli));
 		mntmNewMenu_1.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent e) {
 				ListarCliente listarCliente = new ListarCliente();

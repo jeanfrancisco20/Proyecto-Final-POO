@@ -59,7 +59,7 @@ public class ListarFacturas extends JDialog {
 
 	public ListarFacturas() {
 		setTitle("Listado de Facturas");
-		setBounds(100, 100, 820, 620);
+		setBounds(100, 100, 1000, 620);
 		setLocationRelativeTo(null);
 		getContentPane().setLayout(new BorderLayout());
 		contentPanel.setBorder(new EmptyBorder(5, 5, 5, 5));

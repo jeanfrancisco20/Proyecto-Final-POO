@@ -48,7 +48,7 @@ public class HistorialCliente extends JDialog {
 						: null);
 
 		setTitle("Facturas pagadas");
-		setBounds(100, 100, 800, 600);
+		setBounds(100, 100, 1000, 600);
 		setLocationRelativeTo(null);
 		getContentPane().setLayout(new BorderLayout());
 		contentPanel.setBorder(new EmptyBorder(5, 5, 5, 5));

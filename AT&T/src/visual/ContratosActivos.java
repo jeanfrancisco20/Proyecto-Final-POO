@@ -54,7 +54,7 @@ public class ContratosActivos extends JDialog {
 						: null);
 		
 		setTitle("Contratos activos");
-		setBounds(100, 100, 800, 600);
+		setBounds(100, 100, 1000, 600);
 		setLocationRelativeTo(null);
 		
 		getContentPane().setLayout(new BorderLayout());
