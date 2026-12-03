@@ -1,6 +1,7 @@
 package visual;
 
 import java.awt.BorderLayout;
+import java.awt.Color;
 import java.awt.FlowLayout;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
@@ -15,6 +16,8 @@ import javax.swing.JDialog;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.JTextArea;
 import javax.swing.JTextField;
 import javax.swing.border.EmptyBorder;
 
@@ -36,6 +39,7 @@ public class RegContrato extends JDialog {
 	private JTextField txtCargoMensual;
 	private JComboBox<Object> cbxPlanes;
 	private JComboBox<Object> cbxComerciales;
+	private JTextArea txtDescripcionPlan;
 
 	private Contrato contratoAEditar = null;
 	private boolean esEdicion = false;
@@ -62,77 +66,19 @@ public class RegContrato extends JDialog {
 		this.esEdicion = (this.contratoAEditar != null);
 
 		setTitle(esEdicion ? "Modificar Contrato" : "Crear Nuevo Contrato");
-		setBounds(100, 100, 470, 563);
+		setBounds(100, 100, 650, 645);
 		setLocationRelativeTo(null);
 		getContentPane().setLayout(new BorderLayout());
 		contentPanel.setBorder(new EmptyBorder(5, 5, 5, 5));
 		getContentPane().add(contentPanel, BorderLayout.CENTER);
 		contentPanel.setLayout(null);
 
-		JLabel lblNewLabel = new JLabel("ID del Contrato:");
-		lblNewLabel.setBounds(240, 406, 176, 14);
-		contentPanel.add(lblNewLabel);
-
-		txtIDcontrato = new JTextField();
-		txtIDcontrato.setBounds(240, 424, 200, 33);
-		contentPanel.add(txtIDcontrato);
-		txtIDcontrato.setColumns(10);
-
-		cbxPlanes = new JComboBox<>();
-		cbxPlanes.addActionListener(new ActionListener() {
-			public void actionPerformed(ActionEvent e) {
-				if (cbxPlanes.getSelectedIndex() > 0) {
-					Plan planSel = obtenerPlanSeleccionado();
-					if (planSel != null) {
-						float totalConItbis = calcularCargoConItbis(planSel.getPrecioBase());
-						txtCargoMensual.setText(String.format(Locale.US, "%.2f", totalConItbis));
-					}
-				} else if (!esEdicion) {
-					txtCargoMensual.setText("");
-				}
-			}
-		});
-		cbxPlanes.setBounds(12, 293, 200, 33);
-		contentPanel.add(cbxPlanes);
-
-		JLabel lblPlanes = new JLabel("Planes:");
-		lblPlanes.setBounds(12, 276, 100, 14);
-		contentPanel.add(lblPlanes);
-
-		cbxComerciales = new JComboBox<>();
-		cbxComerciales.setBounds(240, 293, 200, 33);
-		contentPanel.add(cbxComerciales);
-
-		JLabel lblComerciales = new JLabel("Comerciales:");
-		lblComerciales.setBounds(239, 276, 145, 14);
-		contentPanel.add(lblComerciales);
-
-		txtFecha = new JTextField();
-		txtFecha.setText("dd/mm/yyyy");
-		txtFecha.setColumns(10);
-		txtFecha.setBounds(12, 424, 200, 33);
-		contentPanel.add(txtFecha);
-
-		JLabel lblFechaDeInicio = new JLabel("Fecha de Inicio:");
-		lblFechaDeInicio.setBounds(12, 406, 156, 14);
-		contentPanel.add(lblFechaDeInicio);
-
-		txtCargoMensual = new JTextField();
-		txtCargoMensual.setEditable(false);
-		txtCargoMensual.setColumns(10);
-		txtCargoMensual.setBounds(12, 360, 200, 33);
-		contentPanel.add(txtCargoMensual);
-
-		JLabel lblCargoMensual = new JLabel("Cargo Mensual (c/ ITBIS):");
-		lblCargoMensual.setBounds(12, 339, 200, 14);
-		contentPanel.add(lblCargoMensual);
-
 		JLabel lblNewLabel_2 = new JLabel("ID del Cliente:");
 		lblNewLabel_2.setBounds(12, 13, 145, 16);
 		contentPanel.add(lblNewLabel_2);
 
 		txtIdcliente = new JTextField();
-		txtIdcliente.setBounds(12, 32, 200, 33);
+		txtIdcliente.setBounds(12, 32, 292, 33);
 		contentPanel.add(txtIdcliente);
 		txtIdcliente.setColumns(10);
 
@@ -161,7 +107,7 @@ public class RegContrato extends JDialog {
 				}
 			}
 		});
-		btnNewButton.setBounds(222, 31, 97, 34);
+		btnNewButton.setBounds(319, 31, 97, 34);
 		contentPanel.add(btnNewButton);
 
 		JLabel lblNombreCliente = new JLabel("Nombre del Cliente:");
@@ -170,7 +116,7 @@ public class RegContrato extends JDialog {
 
 		txtNomCliente = new JTextField();
 		txtNomCliente.setColumns(10);
-		txtNomCliente.setBounds(12, 98, 428, 33);
+		txtNomCliente.setBounds(12, 98, 601, 33);
 		contentPanel.add(txtNomCliente);
 
 		JLabel lblDireccinCliente = new JLabel("Direcci\u00F3n del Cliente:");
@@ -179,7 +125,7 @@ public class RegContrato extends JDialog {
 
 		txtDireCliente = new JTextField();
 		txtDireCliente.setColumns(10);
-		txtDireCliente.setBounds(12, 165, 428, 33);
+		txtDireCliente.setBounds(12, 165, 601, 33);
 		contentPanel.add(txtDireCliente);
 
 		JLabel lblTlefonoCliente = new JLabel("T\u00E9lefono del Cliente:");
@@ -188,17 +134,84 @@ public class RegContrato extends JDialog {
 
 		txtTelCliente = new JTextField();
 		txtTelCliente.setColumns(10);
-		txtTelCliente.setBounds(12, 230, 200, 33);
+		txtTelCliente.setBounds(12, 230, 292, 33);
 		contentPanel.add(txtTelCliente);
+
+		JLabel lblContraseaCliente = new JLabel("Contrase\u00F1a del Cliente:");
+		lblContraseaCliente.setBounds(319, 212, 176, 14);
+		contentPanel.add(lblContraseaCliente);
 
 		txtContrasena = new JTextField();
 		txtContrasena.setColumns(10);
-		txtContrasena.setBounds(240, 230, 200, 33);
+		txtContrasena.setBounds(319, 230, 292, 33);
 		contentPanel.add(txtContrasena);
 
-		JLabel lblContraseaCliente = new JLabel("Contrase\u00F1a del Cliente:");
-		lblContraseaCliente.setBounds(240, 211, 176, 14);
-		contentPanel.add(lblContraseaCliente);
+		JLabel lblPlanes = new JLabel("Planes:");
+		lblPlanes.setBounds(12, 276, 100, 14);
+		contentPanel.add(lblPlanes);
+
+		cbxPlanes = new JComboBox<>();
+		cbxPlanes.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent e) {
+				actualizarInfoPlanSeleccionado();
+			}
+		});
+		cbxPlanes.setBounds(12, 293, 292, 33);
+		contentPanel.add(cbxPlanes);
+
+		JLabel lblComerciales = new JLabel("Comerciales:");
+		lblComerciales.setBounds(319, 276, 145, 14);
+		contentPanel.add(lblComerciales);
+
+		cbxComerciales = new JComboBox<>();
+		cbxComerciales.setBounds(321, 293, 292, 33);
+		contentPanel.add(cbxComerciales);
+
+		JLabel lblDescripcionPlan = new JLabel("Descripci\u00F3n del Plan:");
+		lblDescripcionPlan.setBounds(12, 336, 180, 14);
+		contentPanel.add(lblDescripcionPlan);
+
+		JScrollPane scrollDescripcionPlan = new JScrollPane();
+		scrollDescripcionPlan.setBounds(12, 354, 601, 56);
+		contentPanel.add(scrollDescripcionPlan);
+		
+				txtDescripcionPlan = new JTextArea();
+				scrollDescripcionPlan.setViewportView(txtDescripcionPlan);
+				txtDescripcionPlan.setEditable(false);
+				txtDescripcionPlan.setLineWrap(true);
+				txtDescripcionPlan.setWrapStyleWord(true);
+				txtDescripcionPlan.setBackground(new Color(2, 12, 71));
+				txtDescripcionPlan.setForeground(new Color(248, 250, 252));
+				txtDescripcionPlan.setText("Seleccione un plan para ver su descripci\u00F3n.");
+
+		JLabel lblCargoMensual = new JLabel("Cargo Mensual (c/ ITBIS):");
+		lblCargoMensual.setBounds(12, 422, 200, 14);
+		contentPanel.add(lblCargoMensual);
+
+		txtCargoMensual = new JTextField();
+		txtCargoMensual.setEditable(false);
+		txtCargoMensual.setColumns(10);
+		txtCargoMensual.setBounds(12, 442, 292, 33);
+		contentPanel.add(txtCargoMensual);
+
+		JLabel lblFechaDeInicio = new JLabel("Fecha de Inicio:");
+		lblFechaDeInicio.setBounds(12, 488, 156, 14);
+		contentPanel.add(lblFechaDeInicio);
+
+		txtFecha = new JTextField();
+		txtFecha.setText("dd/mm/yyyy");
+		txtFecha.setColumns(10);
+		txtFecha.setBounds(12, 508, 292, 33);
+		contentPanel.add(txtFecha);
+
+		JLabel lblNewLabel = new JLabel("ID del Contrato:");
+		lblNewLabel.setBounds(319, 488, 176, 14);
+		contentPanel.add(lblNewLabel);
+
+		txtIDcontrato = new JTextField();
+		txtIDcontrato.setBounds(319, 508, 292, 33);
+		contentPanel.add(txtIDcontrato);
+		txtIDcontrato.setColumns(10);
 
 		{
 			JPanel buttonPane = new JPanel();
@@ -234,7 +247,28 @@ public class RegContrato extends JDialog {
 		} else {
 			txtIDcontrato.setText(generarIdContrato());
 			txtIDcontrato.setEditable(false);
+			actualizarInfoPlanSeleccionado();
 		}
+	}
+
+	private void actualizarInfoPlanSeleccionado() {
+		if (cbxPlanes.getSelectedIndex() > 0) {
+			Plan planSel = obtenerPlanSeleccionado();
+			if (planSel != null) {
+				float totalConItbis = calcularCargoConItbis(planSel.getPrecioBase());
+				txtCargoMensual.setText(String.format(Locale.US, "%.2f", totalConItbis));
+				String desc = (planSel.getDescripcion() != null && !planSel.getDescripcion().trim().isEmpty())
+						? planSel.getDescripcion().trim()
+						: "Este plan no tiene descripci\u00F3n registrada.";
+				txtDescripcionPlan.setText(desc);
+				return;
+			}
+		}
+
+		if (!esEdicion) {
+			txtCargoMensual.setText("");
+		}
+		txtDescripcionPlan.setText("Seleccione un plan para ver su descripci\u00F3n.");
 	}
 
 	private float calcularCargoConItbis(float precioBase) {
@@ -325,6 +359,7 @@ public class RegContrato extends JDialog {
 		}
 
 		txtCargoMensual.setText(String.format(Locale.US, "%.2f", contratoAEditar.getCargoFijoMensual()));
+		actualizarInfoPlanSeleccionado();
 	}
 
 	private void registrarOModificarContrato() {
@@ -425,6 +460,7 @@ public class RegContrato extends JDialog {
 		cbxComerciales.setSelectedIndex(0);
 		txtCargoMensual.setText("");
 		txtFecha.setText("dd/mm/yyyy");
+		actualizarInfoPlanSeleccionado();
 	}
 
 	private String generarIdContrato() {

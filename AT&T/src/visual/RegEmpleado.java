@@ -60,7 +60,7 @@ public class RegEmpleado extends JDialog {
 			setTitle("Crear Nuevo Empleado");
 		}
 
-		setBounds(100, 100, 470, 515);
+		setBounds(100, 100, 650, 515);
 		setLocationRelativeTo(null);
 		getContentPane().setLayout(new BorderLayout());
 		contentPanel.setBorder(new TitledBorder(null, "", TitledBorder.LEADING, TitledBorder.TOP, null, null));
@@ -74,7 +74,7 @@ public class RegEmpleado extends JDialog {
 		}
 		{
 			txtIDEmpleado = new JTextField();
-			txtIDEmpleado.setBounds(12, 33, 200, 32);
+			txtIDEmpleado.setBounds(12, 33, 292, 32);
 			txtIDEmpleado.setText(generarIdEmpleado());
 			txtIDEmpleado.setEditable(false);
 			contentPanel.add(txtIDEmpleado);
@@ -83,7 +83,7 @@ public class RegEmpleado extends JDialog {
 		{
 			txtNombre = new JTextField();
 			txtNombre.setColumns(10);
-			txtNombre.setBounds(12, 88, 429, 32);
+			txtNombre.setBounds(12, 88, 599, 32);
 			contentPanel.add(txtNombre);
 		}
 		{
@@ -94,12 +94,12 @@ public class RegEmpleado extends JDialog {
 		{
 			txtPuesto = new JTextField();
 			txtPuesto.setColumns(10);
-			txtPuesto.setBounds(241, 157, 200, 32);
+			txtPuesto.setBounds(319, 157, 292, 32);
 			contentPanel.add(txtPuesto);
 		}
 		{
 			JLabel lblPuesto = new JLabel("Puesto:");
-			lblPuesto.setBounds(241, 133, 141, 16);
+			lblPuesto.setBounds(319, 133, 141, 16);
 			contentPanel.add(lblPuesto);
 		}
 		{
@@ -110,7 +110,7 @@ public class RegEmpleado extends JDialog {
 		{
 			txtContrasena = new JTextField();
 			txtContrasena.setColumns(10);
-			txtContrasena.setBounds(12, 157, 200, 32);
+			txtContrasena.setBounds(12, 157, 292, 32);
 			contentPanel.add(txtContrasena);
 		}
 		{
@@ -122,7 +122,7 @@ public class RegEmpleado extends JDialog {
 			txtFecha = new JTextField();
 			txtFecha.setText("dd/mm/yyyy");
 			txtFecha.setColumns(10);
-			txtFecha.setBounds(12, 222, 200, 32);
+			txtFecha.setBounds(12, 222, 292, 32);
 			contentPanel.add(txtFecha);
 		}
 		{
@@ -133,12 +133,12 @@ public class RegEmpleado extends JDialog {
 		{
 			txtPago = new JTextField();
 			txtPago.setColumns(10);
-			txtPago.setBounds(12, 290, 200, 32);
+			txtPago.setBounds(12, 290, 292, 32);
 			contentPanel.add(txtPago);
 		}
 
 		JLabel lblNewLabel_1 = new JLabel("Tipo:");
-		lblNewLabel_1.setBounds(241, 202, 95, 16);
+		lblNewLabel_1.setBounds(319, 202, 95, 16);
 		contentPanel.add(lblNewLabel_1);
 
 		cbxTipo = new JComboBox<>();
@@ -162,34 +162,34 @@ public class RegEmpleado extends JDialog {
 			}
 		});
 		cbxTipo.setModel(new DefaultComboBoxModel<>(new String[] { "<<Seleccione tipo>>", "Administrador", "Comercial" }));
-		cbxTipo.setBounds(241, 222, 200, 32);
+		cbxTipo.setBounds(319, 222, 292, 32);
 		contentPanel.add(cbxTipo);
 
 		spinner = new JSpinner();
 		spinner.setModel(new SpinnerNumberModel(Integer.valueOf(1), Integer.valueOf(1), null, Integer.valueOf(1)));
-		spinner.setBounds(241, 290, 200, 32);
+		spinner.setBounds(319, 290, 292, 32);
 		contentPanel.add(spinner);
 
-		JLabel lblHorasTrabajadas = new JLabel("Horas A Trabajar:");
-		lblHorasTrabajadas.setBounds(241, 267, 155, 16);
+		JLabel lblHorasTrabajadas = new JLabel("Horas a Trabajar:");
+		lblHorasTrabajadas.setBounds(319, 267, 155, 16);
 		contentPanel.add(lblHorasTrabajadas);
 
 		txtComisiones = new JTextField();
 		txtComisiones.setEditable(false);
 		txtComisiones.setEnabled(false);
 		txtComisiones.setColumns(10);
-		txtComisiones.setBounds(241, 356, 200, 32);
+		txtComisiones.setBounds(319, 356, 292, 32);
 		contentPanel.add(txtComisiones);
 
 		JLabel lblComisionesPorVenta = new JLabel("Comisi\u00F3n por Venta:");
-		lblComisionesPorVenta.setBounds(241, 335, 200, 16);
+		lblComisionesPorVenta.setBounds(319, 335, 200, 16);
 		contentPanel.add(lblComisionesPorVenta);
 
 		txtBonoAnual = new JTextField();
 		txtBonoAnual.setEditable(false);
 		txtBonoAnual.setEnabled(false);
 		txtBonoAnual.setColumns(10);
-		txtBonoAnual.setBounds(12, 356, 200, 32);
+		txtBonoAnual.setBounds(12, 356, 292, 32);
 		contentPanel.add(txtBonoAnual);
 
 		JLabel lblBonoAnual = new JLabel("Bono Anual:");
@@ -307,7 +307,7 @@ public class RegEmpleado extends JDialog {
 				getRootPane().setDefaultButton(okButton);
 			}
 			{
-				JButton cancelButton = new JButton("Cancel");
+				JButton cancelButton = new JButton("Cancelar");
 				cancelButton.addActionListener(new ActionListener() {
 					public void actionPerformed(ActionEvent arg0) {
 						dispose();

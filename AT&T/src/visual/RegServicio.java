@@ -59,7 +59,7 @@ public class RegServicio extends JDialog {
 
 	public RegServicio() {
 		setTitle("Crear Servicio");
-		setBounds(100, 100, 470, 692);
+		setBounds(100, 100, 650, 692);
 		setLocationRelativeTo(null);
 		getContentPane().setLayout(new BorderLayout());
 		contentPanel.setBorder(new TitledBorder(null, "", TitledBorder.LEADING, TitledBorder.TOP, null, null));
@@ -76,13 +76,13 @@ public class RegServicio extends JDialog {
 		panel.add(lblNewLabel);
 
 		txtId = new JTextField();
-		txtId.setBounds(15, 35, 197, 34);
+		txtId.setBounds(15, 35, 290, 34);
 		panel.add(txtId);
 		txtId.setColumns(10);
 
 		JLabel lblNewLabel_2 = new JLabel("Seleccione el Servicio:");
 		lblNewLabel_2.setFont(new Font("Yu Gothic UI Semibold", Font.BOLD, 18));
-		lblNewLabel_2.setBounds(137, 82, 187, 20);
+		lblNewLabel_2.setBounds(216, 85, 187, 20);
 		panel.add(lblNewLabel_2);
 
 		chckbxInternet = new JCheckBox("Internet");
@@ -104,16 +104,16 @@ public class RegServicio extends JDialog {
 		panel.add(lblNewLabel_3);
 
 		txtVelocidadBajada = new JTextField();
-		txtVelocidadBajada.setBounds(15, 172, 197, 34);
+		txtVelocidadBajada.setBounds(15, 172, 290, 34);
 		panel.add(txtVelocidadBajada);
 		txtVelocidadBajada.setColumns(10);
 
 		JLabel lblNewLabel_4 = new JLabel("Velocidad de Subida:");
-		lblNewLabel_4.setBounds(239, 149, 161, 20);
+		lblNewLabel_4.setBounds(320, 149, 161, 20);
 		panel.add(lblNewLabel_4);
 
 		txtVelocidadSubida = new JTextField();
-		txtVelocidadSubida.setBounds(239, 172, 197, 34);
+		txtVelocidadSubida.setBounds(320, 172, 290, 34);
 		panel.add(txtVelocidadSubida);
 		txtVelocidadSubida.setColumns(10);
 
@@ -128,15 +128,15 @@ public class RegServicio extends JDialog {
 			"HFC (Coaxial) -> $600",
 			"ADSL (Inalambrico) -> $400"
 		}));
-		cbxTipoConexion.setBounds(15, 246, 197, 34);
+		cbxTipoConexion.setBounds(15, 246, 290, 34);
 		panel.add(cbxTipoConexion);
 
 		JLabel lblNewLabel_6 = new JLabel("Limite de Datos:");
-		lblNewLabel_6.setBounds(239, 219, 146, 20);
+		lblNewLabel_6.setBounds(319, 219, 146, 20);
 		panel.add(lblNewLabel_6);
 
 		txtLimiteDatos = new JTextField();
-		txtLimiteDatos.setBounds(239, 246, 197, 34);
+		txtLimiteDatos.setBounds(320, 246, 290, 34);
 		panel.add(txtLimiteDatos);
 		txtLimiteDatos.setColumns(10);
 
@@ -159,16 +159,16 @@ public class RegServicio extends JDialog {
 		panel.add(lblNewLabel_8);
 
 		txtNumeroTelefono = new JTextField();
-		txtNumeroTelefono.setBounds(15, 354, 197, 34);
+		txtNumeroTelefono.setBounds(15, 354, 290, 34);
 		panel.add(txtNumeroTelefono);
 		txtNumeroTelefono.setColumns(10);
 
 		JLabel lblNewLabel_10 = new JLabel("Minutos Incluidos:");
-		lblNewLabel_10.setBounds(239, 333, 146, 20);
+		lblNewLabel_10.setBounds(319, 333, 146, 20);
 		panel.add(lblNewLabel_10);
 
 		txtMinutosIncluidos = new JTextField();
-		txtMinutosIncluidos.setBounds(239, 354, 197, 34);
+		txtMinutosIncluidos.setBounds(319, 354, 290, 34);
 		panel.add(txtMinutosIncluidos);
 		txtMinutosIncluidos.setColumns(10);
 
@@ -183,7 +183,7 @@ public class RegServicio extends JDialog {
 			"Fijo (Residencial) -> $350",
 			"VoIP (Telefonia por Internet) -> $250"
 		}));
-		cbxTipoLinea.setBounds(15, 423, 421, 34);
+		cbxTipoLinea.setBounds(15, 423, 594, 34);
 		panel.add(cbxTipoLinea);
 
 		chckbxCable = new JCheckBox("Cable");
@@ -205,12 +205,12 @@ public class RegServicio extends JDialog {
 		panel.add(lblNewLabel_11);
 
 		txtCantCanales = new JTextField();
-		txtCantCanales.setBounds(15, 525, 197, 34);
+		txtCantCanales.setBounds(15, 525, 290, 34);
 		panel.add(txtCantCanales);
 		txtCantCanales.setColumns(10);
 
 		JLabel lblNewLabel_12 = new JLabel("Tipo del Paquete de Cable:");
-		lblNewLabel_12.setBounds(239, 503, 197, 20);
+		lblNewLabel_12.setBounds(319, 503, 197, 20);
 		panel.add(lblNewLabel_12);
 
 		cbxTipoPaqueteCable = new JComboBox<String>();
@@ -220,7 +220,7 @@ public class RegServicio extends JDialog {
 			"HD -> $900",
 			"Premium -> $1,400"
 		}));
-		cbxTipoPaqueteCable.setBounds(239, 525, 197, 34);
+		cbxTipoPaqueteCable.setBounds(319, 525, 290, 34);
 		panel.add(cbxTipoPaqueteCable);
 
 		{

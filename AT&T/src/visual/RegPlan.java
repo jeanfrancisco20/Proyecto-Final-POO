@@ -62,7 +62,7 @@ public class RegPlan extends JDialog {
 		this.esEdicion = (this.planAEditar != null);
 
 		setTitle(esEdicion ? "Modificar Plan" : "Crear Nuevo Plan");
-		setBounds(100, 100, 470, 458);
+		setBounds(100, 100, 650, 458);
 		setLocationRelativeTo(null);
 		getContentPane().setLayout(new BorderLayout());
 		contentPanel.setBorder(new EmptyBorder(5, 5, 5, 5));
@@ -75,7 +75,7 @@ public class RegPlan extends JDialog {
 			panel.setLayout(null);
 
 			idTxt = new JTextField();
-			idTxt.setBounds(12, 32, 212, 32);
+			idTxt.setBounds(12, 32, 290, 32);
 			panel.add(idTxt);
 			idTxt.setColumns(10);
 
@@ -84,12 +84,12 @@ public class RegPlan extends JDialog {
 			panel.add(lblNewLabel_1);
 
 			nombreTxt = new JTextField();
-			nombreTxt.setBounds(12, 86, 418, 32);
+			nombreTxt.setBounds(12, 86, 591, 32);
 			panel.add(nombreTxt);
 			nombreTxt.setColumns(10);
 
 			descripcionTxt = new JTextField();
-			descripcionTxt.setBounds(12, 151, 418, 32);
+			descripcionTxt.setBounds(12, 151, 591, 32);
 			panel.add(descripcionTxt);
 			descripcionTxt.setColumns(10);
 
@@ -102,18 +102,18 @@ public class RegPlan extends JDialog {
 			panel.add(lblNewLabel_4);
 
 			JLabel lblNewLabel_5 = new JLabel("Servicios Seleccionados:");
-			lblNewLabel_5.setBounds(226, 197, 186, 16);
+			lblNewLabel_5.setBounds(314, 197, 186, 16);
 			panel.add(lblNewLabel_5);
 
 			modelosDisponibles = new DefaultComboBoxModel<>();
 			modelosElegidos = new DefaultComboBoxModel<>();
 
 			dispoCbx = new JComboBox<>(modelosDisponibles);
-			dispoCbx.setBounds(12, 215, 204, 32);
+			dispoCbx.setBounds(12, 215, 290, 32);
 			panel.add(dispoCbx);
 
 			selCbx = new JComboBox<>(modelosElegidos);
-			selCbx.setBounds(226, 216, 204, 32);
+			selCbx.setBounds(314, 215, 290, 32);
 			panel.add(selCbx);
 
 			agregarBtn = new JButton("Agregar->");
@@ -122,7 +122,7 @@ public class RegPlan extends JDialog {
 					agregarServicioSeleccionado();
 				}
 			});
-			agregarBtn.setBounds(111, 261, 97, 25);
+			agregarBtn.setBounds(167, 263, 135, 25);
 			panel.add(agregarBtn);
 
 			JButton quitarBtn = new JButton("<-Quitar");
@@ -131,7 +131,7 @@ public class RegPlan extends JDialog {
 					eliminarServicioSeleccionado();
 				}
 			});
-			quitarBtn.setBounds(226, 261, 97, 25);
+			quitarBtn.setBounds(314, 263, 135, 25);
 			panel.add(quitarBtn);
 
 			JLabel lblNewLabel_6 = new JLabel("Costo Total:");
@@ -139,7 +139,7 @@ public class RegPlan extends JDialog {
 			panel.add(lblNewLabel_6);
 
 			costoTxt = new JTextField();
-			costoTxt.setBounds(314, 306, 116, 32);
+			costoTxt.setBounds(313, 306, 290, 32);
 			panel.add(costoTxt);
 			costoTxt.setColumns(10);
 			costoTxt.setEditable(false);

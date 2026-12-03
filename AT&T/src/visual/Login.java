@@ -39,13 +39,14 @@ public class Login extends JDialog {
 
 	private static final long serialVersionUID = 1L;
 
-	private static final Color NEGRO_BARRA = new Color(0, 5, 33);
-	private static final Color NEGRO_FONDO = new Color(2, 12, 71);
-	private static final Color GRIS_PANEL = new Color(1, 31, 101);
-	private static final Color GRIS_RESALTADO = new Color(32, 120, 207);
-	private static final Color AZUL_BOTON = new Color(14, 78, 178);
-	private static final Color BLANCO_TEXTO = new Color(248, 250, 252);
-	private static final Color TEXTO_SUAVE = new Color(180, 205, 235);
+	private static final Color GRIS_FONDO = new Color(198, 203, 210);
+	private static final Color BEIGE_TARJETA = new Color(244, 239, 229);
+	private static final Color BEIGE_CAMPO = new Color(248, 244, 236);
+	private static final Color AZUL_MARINO = new Color(15, 37, 74);
+	private static final Color AZUL_MARINO_CLARO = new Color(28, 60, 112);
+	private static final Color BLANCO_TEXTO = new Color(252, 253, 255);
+	private static final Color BORDE_BEIGE = new Color(204, 194, 176);
+	private static final Color TEXTO_SUAVE = new Color(82, 96, 120);
 
 	private static final Font FUENTE_TITULO_GRANDE = new Font("Segoe UI", Font.BOLD, 24);
 	private static final Font FUENTE_SUBTITULO = new Font("Segoe UI", Font.PLAIN, 13);
@@ -135,28 +136,28 @@ public class Login extends JDialog {
 		setLocationRelativeTo(owner);
 
 		contentPane = new JPanel();
-		contentPane.setBackground(NEGRO_BARRA);
+		contentPane.setBackground(GRIS_FONDO);
 		contentPane.setBorder(new EmptyBorder(20, 20, 20, 20));
 		contentPane.setLayout(new BorderLayout(0, 0));
 		setContentPane(contentPane);
 
 		JPanel panelFondo = new JPanel();
-		panelFondo.setBackground(NEGRO_BARRA);
+		panelFondo.setBackground(GRIS_FONDO);
 		panelFondo.setLayout(null);
 		contentPane.add(panelFondo, BorderLayout.CENTER);
 
 		panelCard = new JPanel();
-		panelCard.setBackground(GRIS_PANEL);
+		panelCard.setBackground(BEIGE_TARJETA);
 		panelCard.setBounds(195, 75, 400, 480);
 		panelCard.setBorder(BorderFactory.createCompoundBorder(
-				BorderFactory.createLineBorder(GRIS_RESALTADO, 2),
+				BorderFactory.createLineBorder(BORDE_BEIGE, 2),
 				new EmptyBorder(25, 35, 25, 35)));
 		panelCard.setLayout(null);
 		panelFondo.add(panelCard);
 
 		lblInfoCentro = new JLabel("AT&T", SwingConstants.CENTER);
 		lblInfoCentro.setFont(FUENTE_TITULO_GRANDE);
-		lblInfoCentro.setForeground(BLANCO_TEXTO);
+		lblInfoCentro.setForeground(AZUL_MARINO);
 		lblInfoCentro.setBounds(50, 20, 300, 36);
 		panelCard.add(lblInfoCentro);
 
@@ -167,47 +168,47 @@ public class Login extends JDialog {
 		panelCard.add(lblSubtitulo);
 
 		JPanel lineaDivisoria = new JPanel();
-		lineaDivisoria.setBackground(GRIS_RESALTADO);
+		lineaDivisoria.setBackground(BORDE_BEIGE);
 		lineaDivisoria.setBounds(65, 92, 270, 2);
 		panelCard.add(lineaDivisoria);
 
 		JLabel lblUsuario = new JLabel("Usuario");
 		lblUsuario.setFont(FUENTE_LABEL);
-		lblUsuario.setForeground(BLANCO_TEXTO);
+		lblUsuario.setForeground(AZUL_MARINO);
 		lblUsuario.setBounds(50, 120, 300, 20);
 		panelCard.add(lblUsuario);
 
 		usuarioTxt = new JTextField();
 		usuarioTxt.setFont(FUENTE_INPUT);
-		usuarioTxt.setBackground(NEGRO_FONDO);
-		usuarioTxt.setForeground(BLANCO_TEXTO);
-		usuarioTxt.setCaretColor(BLANCO_TEXTO);
+		usuarioTxt.setBackground(BEIGE_CAMPO);
+		usuarioTxt.setForeground(AZUL_MARINO);
+		usuarioTxt.setCaretColor(AZUL_MARINO);
 		usuarioTxt.setBounds(50, 146, 300, 38);
 		usuarioTxt.setBorder(BorderFactory.createCompoundBorder(
-				BorderFactory.createLineBorder(GRIS_RESALTADO, 1),
+				BorderFactory.createLineBorder(BORDE_BEIGE, 1),
 				new EmptyBorder(5, 10, 5, 10)));
 		panelCard.add(usuarioTxt);
 
 		JLabel lblContrasena = new JLabel("Contraseña");
 		lblContrasena.setFont(FUENTE_LABEL);
-		lblContrasena.setForeground(BLANCO_TEXTO);
+		lblContrasena.setForeground(AZUL_MARINO);
 		lblContrasena.setBounds(50, 204, 300, 20);
 		panelCard.add(lblContrasena);
 
 		contrasenaPsf = new JPasswordField();
 		contrasenaPsf.setFont(FUENTE_INPUT);
-		contrasenaPsf.setBackground(NEGRO_FONDO);
-		contrasenaPsf.setForeground(BLANCO_TEXTO);
-		contrasenaPsf.setCaretColor(BLANCO_TEXTO);
+		contrasenaPsf.setBackground(BEIGE_CAMPO);
+		contrasenaPsf.setForeground(AZUL_MARINO);
+		contrasenaPsf.setCaretColor(AZUL_MARINO);
 		contrasenaPsf.setBounds(50, 230, 300, 38);
 		contrasenaPsf.setBorder(BorderFactory.createCompoundBorder(
-				BorderFactory.createLineBorder(GRIS_RESALTADO, 1),
+				BorderFactory.createLineBorder(BORDE_BEIGE, 1),
 				new EmptyBorder(5, 10, 5, 10)));
 		panelCard.add(contrasenaPsf);
 
 		loginBtn = new JButton("INICIAR SESIÓN");
 		loginBtn.setFont(FUENTE_BOTON);
-		loginBtn.setBackground(AZUL_BOTON);
+		loginBtn.setBackground(AZUL_MARINO);
 		loginBtn.setForeground(BLANCO_TEXTO);
 		loginBtn.setFocusPainted(false);
 		loginBtn.setBorderPainted(false);
@@ -217,12 +218,12 @@ public class Login extends JDialog {
 		loginBtn.addMouseListener(new MouseAdapter() {
 			@Override
 			public void mouseEntered(MouseEvent e) {
-				loginBtn.setBackground(GRIS_RESALTADO);
+				loginBtn.setBackground(AZUL_MARINO_CLARO);
 			}
 
 			@Override
 			public void mouseExited(MouseEvent e) {
-				loginBtn.setBackground(AZUL_BOTON);
+				loginBtn.setBackground(AZUL_MARINO);
 			}
 		});
 		loginBtn.addActionListener(new ActionListener() {
